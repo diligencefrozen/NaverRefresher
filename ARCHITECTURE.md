@@ -1,61 +1,22 @@
-# Naver Focus Architecture
+# NaverRefresher — 아키텍처
 
-현재 버전: `9.1.1.2026`
+## 구조
+- `manifest.json`: MV3 진입점 및 호스트 권한.
+- `icons/`: 확장프로그램 아이콘 (16/32/48/128px PNG).
+- `src/background.js`: 서비스 워커, 검색 작업과 CSS 주입 관리.
+- `src/google-reader.js`: Google DOM에서 일반 웹 검색 결과 추출.
+- `src/content.js`, `src/content.css`: 네이버 화면 정리와 결과 렌더링.
+- `src/settings.js`: 공통 설정 기본값.
+- `src/popup.html`, `src/popup.js`, `src/popup.css`: 설정 UI.
 
-## 데이터 흐름
+## 검색 흐름
+네이버 검색 → content script → runtime 메시지 → 서비스 워커 → 비활성 Google 탭 → DOM 결과 추출 → 네이버 `#main_pack` 내 결과 표시. 실패 시 직접 검색 링크 또는 네이버 결과 복원. Google 탭을 사용자가 활성화한 경우 자동으로 닫지 않음.
 
-### 뉴스
+## 설정 흐름
+팝업에서 `chrome.storage.local`에 저장 → content script의 변경 이벤트 → 숨김 상태와 CSS 갱신. 사용자 CSS는 서비스 워커에서 `chrome.scripting`을 통해 적용/제거.
 
-`기사 링크 발견 -> oid+aid 기준 중복 제거 -> 목록 제목·요약 즉시 검사 -> 차단 시 카드 숨김 -> 통과 시 IntersectionObserver -> 제한된 background fetch queue -> 제목·본문 추출 -> 키워드 검사 -> TTL cache -> 중복 카드에 결과 반영`
+## 경계
+네이버와 Google의 실제 요청은 각각 전송된다. 별도 중계 서버 없음. 일반 웹 결과만 추출하며, CAPTCHA는 우회하지 않는다. iframe 부모 선택자는 실제 사이트 변경에 따라 수정이 필요할 수 있다.
 
-### 댓글
-
-`댓글 DOM 발견 -> 댓글 본문 키워드 판정 + 작성자 식별 key 판정 -> 차단 사유 합산 -> 댓글 단위 숨김`
-
-작성자 영역 우클릭 시 `profileUserId`, `targetMark`/`_user_id_no_*`, `idNo`, `userName` 순으로 식별 key를 골라 차단 목록에 넣거나 제거합니다. 숨김 사유는 `blocked-user`, `blocked-keyword`로 구분하며 한 사유가 해제되어도 다른 사유가 남으면 계속 숨깁니다.
-
-### 요소 숨김
-
-`대상 element -> stable selector 후보 생성 -> 현재 DOM에서 정확도 점수 -> selector 저장 -> style rule 삽입`
-
-우선하는 selector 특성:
-
-1. 안정적인 id
-2. `data-ui-selector`, `data-nlog-area`
-3. `aria-label`, `role`
-4. CSS-module class prefix (`Something-module__part___`)
-5. 일반 class
-6. parent-child 경로
-7. `nth-of-type` 최후 fallback
-
-사용자 지정 selector와 별도로 `junk-links.js`가 뉴스 서비스 배너의 URL·컨테이너 조합과 구독 aside wrapper를 판정합니다. `data-nf-junk-hidden` 상태만 적용하므로 토글 해제 시 해당 기능이 숨긴 요소만 복원합니다.
-
-### 미니멀 홈
-
-네이버 원본 DOM을 이동하거나 가리지 않습니다. 작은 `#nf-focus-home` 제어 바만 추가하며 원본 로고·검색·로그인·`#ad_premium_area`는 그대로 둡니다. 원본 form의 submit만 Google 검색 URL로 연결하고, Google 결과 페이지 adapter와 shell은 `src/home/google-results-*`에 분리되어 있습니다.
-
-## 저장 스키마
-
-### `nf.settings.v1`
-
-- `enabled`
-- `newsFilterEnabled`
-- `deepScanEnabled`
-- `articlePageGuardEnabled`
-- `commentBlockEnabled`
-- `commentHoverHintEnabled`
-- `commentRightClickEnabled`
-- `cleanerEnabled`
-- `hideJunkLinks`
-- `focusHomeEnabled`
-- `blockedKeywords[]`
-- `blockedUsers[]`
-- `hiddenSelectorsByHost{}`
-
-### `nf.articleCache.v1`
-
-가능하면 `oid+aid`로 canonicalize한 기사별 추출 텍스트와 분석 시각을 저장합니다. 기존 URL key cache도 읽을 수 있으며 기본 TTL은 7일, 최대 500개입니다.
-
-### `nf.recentBlocks.v1`
-
-최근 필터링 기록을 최대 100개 저장합니다.
+## 광고 정책
+`src/ad-policy.js`와 `src/ad-policy.css`는 명시된 불필요한 광고만 숨긴다. 타임보드가 식별되면 프레임 분류에서 우선한다. 하위 프레임이 부모에게 유형을 알리고, 부모는 해당 iframe만 표시/숨김한다. 미확인 프레임은 유지하며 네트워크 요청은 차단하지 않는다.
