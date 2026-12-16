@@ -11,7 +11,7 @@
   let enabled = true, scheduled = false, previous = '';
   function classify() {
     // A positive timeboard match wins over other markers in the same frame.
-    if (document.querySelector(timeboard)) return 'timeboard';
+    if (document.querySelector(timeboard + ', iframe[data-nr-ad-kind="timeboard"]')) return 'timeboard';
     const hit = document.querySelector(unwanted);
     if (hit && (document.body?.id === 'gfp_sf_body' || Array.from(document.body?.children || []).filter(n => !n.matches('script,style,link,template')).every(n => n === hit || hit.contains(n) || (n.matches('.banner_ad_wrapper, #gfp_sf_align, [data-role="gfdTopimgWrapper"]') && n.contains(hit))))) return 'unwanted';
     return 'unknown';
@@ -47,7 +47,7 @@
     // Only accept messages from a real immediate child iframe.
     const frame = Array.from(document.querySelectorAll('iframe')).find(f => f.contentWindow === e.source);
     if (!frame) return;
-    frame.setAttribute('data-nr-ad-kind', e.data.kind);
+    if(frame.getAttribute('data-nr-ad-kind')!==e.data.kind) { frame.setAttribute('data-nr-ad-kind', e.data.kind); schedule(); }
   });
   document.addEventListener('load', e => {
     const f = e.target;

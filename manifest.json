@@ -40,10 +40,12 @@
       ],
       "js": [
         "src/settings.js",
-        "src/content.js"
+        "src/content.js",
+        "src/home-layout.js"
       ],
       "css": [
-        "src/content.css"
+        "src/content.css",
+        "src/home-layout.css"
       ],
       "run_at": "document_start"
     },

@@ -27,7 +27,7 @@
     const nav=el('div','ng-actions');const prev=btn('이전',()=>{load(page-1);panel.scrollIntoView({block:'start'});});prev.disabled=page===0;const next=btn('다음',()=>{load(page+1);panel.scrollIntoView({block:'start'});});next.disabled=page>=99;nav.append(prev,el('span','ng-note',`${page+1} 페이지`),next,link('Google 원본',direct(currentQuery,page)));panel.append(nav);
   }
   function reconcile(){if(!root())return;for(const f of flags)root().toggleAttribute('data-ng-'+f,!!settings[f]);
-    if(!isSearch){root().toggleAttribute('data-nr-home-layout', !!settings.homeLayout && location.pathname === '/');return;}
+    if(!isSearch)return;
     const q=queryNow();const changed=lastUrl!==location.href; if(changed){lastUrl=location.href;temporaryNative=false;if(panel||pending)reset();currentQuery='';}
     if(!settings.google||!q||temporaryNative){if(panel||pending)reset();return;}
     if(!document.querySelector('#main_pack'))return;
