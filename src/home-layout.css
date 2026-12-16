@@ -18,3 +18,11 @@ html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] {z-index: 10 !import
 html[data-nr-home-layout] [data-nr-layout-role="timeboard"] {z-index: 5 !important;}
 html[data-nr-home-layout] [data-nr-layout-reserve] {min-height: var(--nr-layout-reserve, 0px) !important; overflow: visible !important;}
 html[data-nr-home-layout] [data-nr-layout-open] {overflow: visible !important;}
+
+/* Account / top controls are an independent overlay; keep native menu interaction. */
+html[data-nr-home-layout] {scrollbar-gutter: stable; overflow-anchor: none;}
+html[data-nr-home-layout] [data-nr-layout-role="account"] {z-index: 80 !important;}
+html[data-nr-home-layout] [data-nr-layout-role="notify"],
+html[data-nr-home-layout] [data-nr-layout-role="cart"] {z-index: 90 !important; overflow: visible !important;}
+html[data-nr-home-layout] [data-nr-layout-role="weather"],
+html[data-nr-home-layout] [data-nr-layout-role="stock"] {z-index: 8 !important;}

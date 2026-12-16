@@ -3,6 +3,7 @@
   if (window !== window.top || !['www.naver.com','naver.com'].includes(location.hostname) || location.pathname !== '/') return;
   const root = () => document.documentElement;
   const selector = 'iframe[data-nr-ad-kind="timeboard"], #ad-element.timeboard_basic, .timeboard_basic:has(a.link_timeboard)';
+  const cardSelector = '[class*="Layout-module__content_area"], [role="region"]';
   const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width'];
   const items = new Map();
   const opened = new Set();
@@ -29,6 +30,7 @@
     opened.clear(); releaseHeader();
   }
   function getAd() {
+    for (const [n,item] of items) if(item.role==='timeboard' && visible(n) && (n.matches(selector)||n.querySelector(selector))) return n;
     for(const n of document.querySelectorAll(selector)) {
       if(!visible(n)) continue;
       let slot=n;
@@ -42,7 +44,23 @@
       }
       return slot;
     }
+    // Some native ad frames do not expose their creative to the content script.
+    // A known main-top slot may still be centered without classifying, hiding,
+    // reloading or altering its ad. Never select a confirmed unwanted frame.
+    const primary=document.getElementById('top-ad');
+    if(visible(primary) && !primary.querySelector('iframe[data-nr-ad-kind="unwanted"]') &&
+       [...primary.querySelectorAll('iframe')].some(visible)) return primary;
     return null;
+  }
+  function findCard(id, labels, linkSelector) {
+    const direct=document.getElementById(id);
+    if(direct) return direct;
+    const label=[...document.querySelectorAll('[role="region"][aria-label]')].find(n=>labels.includes(n.getAttribute('aria-label')));
+    if(label) return label;
+    const links=[...document.querySelectorAll('[class*="DailyBoardView-module__header_title"], '+linkSelector)];
+    const link=links.find(n=>labels.includes(n.textContent.trim()) || n.matches(linkSelector));
+    const board=link?.closest('[class*="DailyBoardView-module__daily_board_area"]');
+    return board?.closest(cardSelector)||board||null;
   }
   function mark(n,role) {
     if(!n || !visible(n)) return null;
@@ -51,7 +69,7 @@
       item={role,width:rect(n).width,x:0,y:0}; items.set(n,item);
       put(n,'--nr-layout-width',px(item.width));
       put(n,'--nr-layout-x','0px'); put(n,'--nr-layout-y','0px');
-      n.setAttribute('data-nr-layout-role',role); ro.observe(n);
+      n.setAttribute('data-nr-layout-role',role); if(role!=='account' && role!=='notify' && role!=='cart') ro.observe(n);
     }
     return n;
   }
@@ -71,46 +89,62 @@
     item.y=Math.round(item.y+y-r.top-scrollY);
     put(n,'--nr-layout-x',px(item.x)); put(n,'--nr-layout-y',px(item.y));
   }
-  const bottom=n=>rect(n).bottom+scrollY;
   function layout() {
     const w=root()?.clientWidth||0, h=window.innerHeight;
     const search=document.querySelector('#search_area');
     const head=search?.closest('#header,header');
     if(!enabled || w<900 || h<500 || !head || !visible(search) || !search.querySelector('#sform')) {clear(); return;}
     const account=document.querySelector('#account');
-    const shortcuts=head.querySelector('#shortcut_area');
+    const shortcuts=document.querySelector('#shortcutArea, #shortcut_area');
     const ad=getAd();
-    const active=new Set([search,account,shortcuts,ad].filter(Boolean));
+    const weather=findCard('weather',['날씨','날씨 정보'],'[data-nlog-area="weather.home"]');
+    const stock=findCard('stock',['증시','증시 정보'],'[data-nlog-area="finance.home"]');
+    const notify=document.querySelector('#topNotiArea')||document.querySelector('button.btn_notify');
+    const cart=document.querySelector('#topShoppingArea')||document.querySelector('a.link_shopping[data-nlog-area="header.cart"]');
+    const active=new Set([search,account,shortcuts,ad,weather,stock,notify,cart].filter(Boolean));
     for(const n of [...items.keys()]) if(!active.has(n)||!visible(n)) unmark(n);
-    // Capture native sizes before changing positioning, including the original search height.
+    // Keep existing nodes (including iframes and native event handlers) in place.
     const s=mark(search,'search'), a=mark(account,'account'), c=mark(shortcuts,'shortcuts'), t=mark(ad,'timeboard');
+    const weatherCard=mark(weather,'weather'), stockCard=mark(stock,'stock');
+    const n=mark(notify,'notify'), k=mark(cart,'cart');
     if(!s) {clear();return;}
     if(header!==head) {releaseHeader();header=head;header.setAttribute('data-nr-layout-reserve','');}
     root().setAttribute('data-nr-home-layout','');
     openAncestors();
-    // Position based on actual document coordinates, not on assumptions about offset parents.
-    const center=n=>Math.max(16,(w-rect(n).width)/2);
-    const accountY=64;
+    // Central coordinates NEVER depend on account/menu height. Open menus overlay
+    // the document instead of increasing the height of the central layout.
+    const center=node=>Math.max(16,(w-rect(node).width)/2);
     const accountX=a?Math.max(16,w-24-rect(a).width):0;
-    if(a) place(a,accountX,accountY);
-    let sy=Math.max(100,Math.round(h*.42-rect(s).height/2));
-    if(a && center(s)+rect(s).width+16>accountX) sy=Math.max(sy,bottom(a)+24);
-    place(s,center(s),sy);
-    let end=bottom(s);
-    if(c) {place(c,center(c),end+18);end=bottom(c);}
-    if(t) {place(t,center(t),end+24);end=bottom(t);}
-    if(a) end=Math.max(end,bottom(a));
-    // Reserve space ABOVE the remaining native main content. This can shift the
-    // containing blocks of the account and timeboard, so calibrate once again.
+    const sy=Math.max(230,Math.round(h*.42-rect(s).height/2));
+    const targets=[];
+    const add=(node,x,y)=>{if(node)targets.push([node,x,y]);};
+    add(a,accountX,64);
+    let right=w-24;
+    for(const control of [k,n]) if(control){right-=rect(control).width;add(control,right,16);right-=18;}
+    add(s,center(s),sy);
+    let end=sy+rect(s).height;
+    if(c){end+=18;add(c,center(c),end);end+=rect(c).height;}
+    if(t){end+=24;add(t,center(t),end);end+=rect(t).height;}
+    const cards=[weatherCard,stockCard].filter(Boolean);
+    if(cards.length){
+      const gap=20, total=cards.reduce((sum,node)=>sum+rect(node).width,0)+gap*(cards.length-1);
+      end+=20;
+      if(total<=w-32){
+        let x=(w-total)/2;
+        for(const node of cards){add(node,x,end);x+=rect(node).width+gap;}
+        end+=Math.max(...cards.map(node=>rect(node).height));
+      } else {
+        for(const node of cards){add(node,center(node),end);end+=rect(node).height+gap;}
+      }
+    }
+    // Reserve only the central stack. Do not include the expanding account panel.
     put(header,'--nr-layout-reserve',px(Math.max(0,end+32-(rect(header).top+scrollY))));
-    if(a) place(a,accountX,accountY);
-    place(s,center(s),sy);
-    end=bottom(s);
-    if(c) {place(c,center(c),end+18);end=bottom(c);}
-    if(t) place(t,center(t),end+24);
+    for(const [node,x,y] of targets) place(node,x,y);
+    // Recalibrate if positioned ancestors change when the header reserve is applied.
+    for(const [node,x,y] of targets) place(node,x,y);
   }
   function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;layout();});}}
-  new MutationObserver(schedule).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','data-nr-ad-kind','data-nr-selective-ads','hidden']});
+  new MutationObserver(schedule).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','data-nr-ad-kind','data-nr-selective-ads','hidden','aria-expanded','aria-selected']});
   window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
   document.addEventListener('load',schedule,true);
   chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.homeLayout){enabled=changes.homeLayout.newValue??true;schedule();}});
