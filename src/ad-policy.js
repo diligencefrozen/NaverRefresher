@@ -5,7 +5,7 @@
   const topOrigin = isTop ? location.origin : location.ancestorOrigins?.[location.ancestorOrigins.length - 1];
   try { if (!topHosts.has(new URL(topOrigin).hostname)) return; } catch { return; }
   const channel = 'NaverRefresher:ad-policy:1';
-  const timeboard = '#ad-element.timeboard_basic, .timeboard_basic:has(a.link_timeboard), a.link_timeboard';
+  const timeboard = '.timeboard_basic, a.link_timeboard';
   const unwanted = '#ad-element.gfa_rollingboard, .gfa_rollingboard, .banner_ad_wrapper:has(a.image_link[href^="https://tivan.naver.com/gc/"]), [data-role="gfdTopimgWrapper"]';
   if (isTop && ['www.naver.com','naver.com'].includes(location.hostname) && location.pathname === '/') document.documentElement?.setAttribute('data-nr-home','');
   let enabled = true, scheduled = false, previous = '';
@@ -24,10 +24,39 @@
       window.parent.postMessage({channel, type:'kind', kind}, '*');
     }
   }
+  function collapseEmptySlots() {
+    if (!isTop || !['www.naver.com','naver.com'].includes(location.hostname) || location.pathname !== '/') return;
+    const wrapperSelector='[class*="Layout-module__banner_area"]';
+    for(const slot of document.querySelectorAll(wrapperSelector)) {
+      // Check the contents, not the height of the bordered wrapper itself.
+      // CSS can hide a marked wrapper, so ignore the wrapper's own display state.
+      const frames=[...slot.querySelectorAll('iframe')];
+      const hiddenWithin=node=>{
+        for(let p=node;p && p!==slot;p=p.parentElement) if(getComputedStyle(p).display==='none'||p.hidden) return true;
+        return false;
+      };
+      const live=frames.some(f=>{
+        if(f.getAttribute('data-nr-ad-kind')==='timeboard') return true;
+        if(hiddenWithin(f)) return false;
+        const h=getComputedStyle(f).height;
+        return !/^0(?:\.0+)?px$/.test(h) && f.getAttribute('height')!=='0';
+      });
+      const nativeContent=[...slot.querySelectorAll('a,button,img,video,canvas,svg,object,embed')].some(n=>!hiddenWithin(n));
+      const walker=document.createTreeWalker(slot,NodeFilter.SHOW_TEXT);
+      let text=false;
+      while(walker.nextNode()) {
+        const n=walker.currentNode, parent=n.parentElement;
+        if(n.textContent.trim() && parent && !parent.closest('script,style,template') && !hiddenWithin(parent)) {text=true;break;}
+      }
+      const empty=!slot.querySelector(timeboard)&&!live&&!nativeContent&&!text;
+      slot.toggleAttribute('data-nr-empty-ad-slot',empty);
+    }
+  }
   function apply() {
     document.documentElement?.toggleAttribute('data-nr-selective-ads', enabled);
     if (isTop && ['www.naver.com','naver.com'].includes(location.hostname) && location.pathname === '/') document.documentElement?.setAttribute('data-nr-home','');
     if (!isTop) document.documentElement?.setAttribute('data-nr-frame-kind', classify());
+    collapseEmptySlots();
     report();
   }
   function schedule() {
@@ -59,9 +88,9 @@
     for (const record of records) {
       if (record.type === 'attributes' && ['src','srcdoc'].includes(record.attributeName) && record.target.tagName === 'IFRAME') record.target.removeAttribute('data-nr-ad-kind');
     }
-    schedule();
+    if(records.some(r=>r.type!=='attributes'||r.attributeName!=='style'||r.target.matches('iframe,[class*="Layout-module__banner_area"]'))) schedule();
   });
-  observer.observe(document, {subtree:true,childList:true,attributes:true,attributeFilter:['id','class','href','data-role','src','srcdoc']});
+  observer.observe(document, {subtree:true,childList:true,attributes:true,attributeFilter:['id','class','href','data-role','src','srcdoc','style','height','hidden']});
   // Keep classification live even when ads are shown, so the switch is reversible.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.ads) { enabled = changes.ads.newValue ?? true; apply(); }

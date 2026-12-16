@@ -27,3 +27,9 @@ html[data-nr-home][data-nr-selective-ads] img[src^="https://ssl.pstatic.net/melo
    A positively identified timeboard always wins. */
 html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(> :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
 html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(iframe[data-nr-ad-kind="unwanted"]):not(:has(.timeboard_basic,a.link_timeboard,iframe:not([data-nr-ad-kind="unwanted"]))) {display:none!important;}
+
+/* Collapse nested or empty ad-only wrappers, never a live unknown/timeboard. */
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(:is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"][data-nr-empty-ad-slot]:not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])) {
+  display:none!important;
+}

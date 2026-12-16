@@ -26,3 +26,24 @@ html[data-nr-home-layout] [data-nr-layout-role="notify"],
 html[data-nr-home-layout] [data-nr-layout-role="cart"] {z-index: 90 !important; overflow: visible !important;}
 html[data-nr-home-layout] [data-nr-layout-role="weather"],
 html[data-nr-home-layout] [data-nr-layout-role="stock"] {z-index: 8 !important;}
+
+/* Center the visible shortcut items themselves, not just the outer navigation.
+   NAVER may keep its ad-sized list width even when the last item is hidden. */
+html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] > .shortcut_list {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 0 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] > .shortcut_list > .shortcut_item {
+  flex: 0 0 auto !important;
+  float: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}

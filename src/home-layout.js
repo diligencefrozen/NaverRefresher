@@ -2,7 +2,7 @@
 (() => {
   if (window !== window.top || !['www.naver.com','naver.com'].includes(location.hostname) || location.pathname !== '/') return;
   const root = () => document.documentElement;
-  const selector = 'iframe[data-nr-ad-kind="timeboard"], #ad-element.timeboard_basic, .timeboard_basic:has(a.link_timeboard)';
+  const selector = 'iframe[data-nr-ad-kind="timeboard"], .timeboard_basic, a.link_timeboard';
   const cardSelector = '[class*="Layout-module__content_area"], [role="region"]';
   const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width'];
   const items = new Map();
@@ -29,28 +29,46 @@
     for(const n of opened) n.removeAttribute('data-nr-layout-open');
     opened.clear(); releaseHeader();
   }
-  function getAd() {
-    for (const [n,item] of items) if(item.role==='timeboard' && visible(n) && (n.matches(selector)||n.querySelector(selector))) return n;
-    for(const n of document.querySelectorAll(selector)) {
-      if(!visible(n)) continue;
-      let slot=n;
-      for(let i=0;i<5;i++) {
-        if(items.get(slot)?.role==='timeboard') break;
-        const p=slot.parentElement;
-        if(!p || !p.matches('div,section,aside') || p.matches('#wrap,#header,#container,#content,#main,#left-content,#right-content,#account,#search_area') || p.children.length!==1 || p.firstElementChild!==slot) break;
-        const a=rect(slot), b=rect(p);
-        if(b.width>a.width+32 || b.height>a.height+32 || b.height<1) break;
-        slot=p;
-      }
-      return slot;
+  function isAdFrame(frame) {
+    return frame.matches('iframe[title="AD" i], iframe[title="광고"], iframe[id$="_tgtLREC"], iframe[src*="siape.veta.naver.com/"], iframe[data-nr-ad-kind="timeboard"]');
+  }
+  function slotFor(n) {
+    for(const [node,item] of items) if(item.role==='timeboard' && visible(node) && (node===n||node.contains(n))) return node;
+    let slot=n.closest('.timeboard_basic') || n;
+    const boundary='#wrap,#header,#container,#content,#main,#left-content,#right-content,#left_content,#right_content,#account,#search_area,[class*="Layout-module__left"],[class*="Layout-module__right"]';
+    for(let i=0;i<8;i++) {
+      const p=slot.parentElement;
+      if(!p || !p.matches('div,section,aside') || p.matches(boundary)) break;
+      const children=[...p.children].filter(c=>!c.matches('script,style,link,template') && visible(c));
+      if(children.length!==1 || children[0]!==slot) break;
+      const a=rect(slot), b=rect(p);
+      if(b.width>a.width+32 || b.height>a.height+32 || b.height<1) break;
+      slot=p;
     }
-    // Some native ad frames do not expose their creative to the content script.
-    // A known main-top slot may still be centered without classifying, hiding,
-    // reloading or altering its ad. Never select a confirmed unwanted frame.
-    const primary=document.getElementById('top-ad');
-    if(visible(primary) && !primary.querySelector('iframe[data-nr-ad-kind="unwanted"]') &&
-       [...primary.querySelectorAll('iframe')].some(visible)) return primary;
-    return null;
+    return slot;
+  }
+  function getAd() {
+    // Prefer positive creative identification, including variants without an id.
+    for(const n of document.querySelectorAll(selector)) {
+      if(visible(n)) return slotFor(n);
+    }
+    // Some cross-origin safe frames cannot report their creative. Reposition a
+    // known main timeboard slot or a unique wide left-column ad, never hide it.
+    // Do not use the right column or any explicit unwanted slot as fallback.
+    const excluded='#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget,.nbanner_area,#da_public_left,#da_public_right,#veta_time2,#account,#right-content,#right_content';
+    const known=document.querySelector('#top-ad,#top_ad,#pc-main-ad-div-p_main_timeboard,[id*="timeboard" i]:not(iframe),[id*="main_left_top" i]:not(iframe)');
+    const eligible=f=>visible(f)&&isAdFrame(f)&&f.getAttribute('data-nr-ad-kind')!=='unwanted'&&!f.closest(excluded);
+    if(known && visible(known) && !known.closest(excluded)) {
+      const frames=[...known.querySelectorAll('iframe')].filter(eligible);
+      if(frames.length===1) return slotFor(frames[0]);
+    }
+    const left=document.querySelector('#left-content,#left_content,[class*="Layout-module__left"]');
+    const candidates=[...(left||document).querySelectorAll('iframe')].filter(f=>{
+      if(!eligible(f)) return false;
+      const r=rect(f);
+      return r.width>=500 && r.height>=70 && r.height<=260 && r.width/r.height>=3 && (left || r.left+r.width/2<=root().clientWidth/2+32);
+    });
+    return candidates.length===1?slotFor(candidates[0]):null;
   }
   function findCard(id, labels, linkSelector) {
     const direct=document.getElementById(id);
@@ -144,7 +162,7 @@
     for(const [node,x,y] of targets) place(node,x,y);
   }
   function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;layout();});}}
-  new MutationObserver(schedule).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','data-nr-ad-kind','data-nr-selective-ads','hidden','aria-expanded','aria-selected']});
+  new MutationObserver(records=>{if(records.some(r=>r.type!=='attributes'||r.attributeName!=='style'||r.target.matches('iframe')))schedule();}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','style','data-nr-ad-kind','data-nr-selective-ads','data-nr-empty-ad-slot','hidden','aria-expanded','aria-selected']});
   window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
   document.addEventListener('load',schedule,true);
   chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.homeLayout){enabled=changes.homeLayout.newValue??true;schedule();}});
