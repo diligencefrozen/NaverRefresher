@@ -7,6 +7,7 @@
   const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width'];
   const items = new Map();
   const opened = new Set();
+  const paths = new Map();
   let enabled = false, queued = false, header = null;
   const ro = new ResizeObserver(schedule);
   const rect = n => n.getBoundingClientRect();
@@ -27,7 +28,8 @@
     root()?.removeAttribute('data-nr-home-layout');
     for(const n of [...items.keys()]) unmark(n);
     for(const n of opened) n.removeAttribute('data-nr-layout-open');
-    opened.clear(); releaseHeader();
+    for(const n of paths.keys()) {n.removeAttribute('data-nr-layout-path'); n.removeAttribute('data-nr-layout-unstick'); n.style.removeProperty('--nr-layout-layer');}
+    paths.clear(); opened.clear(); releaseHeader();
   }
   function isAdFrame(frame) {
     return frame.matches('iframe[title="AD" i], iframe[title="광고"], iframe[id$="_tgtLREC"], iframe[src*="siape.veta.naver.com/"], iframe[data-nr-ad-kind="timeboard"]');
@@ -87,18 +89,29 @@
       item={role,width:rect(n).width,x:0,y:0}; items.set(n,item);
       put(n,'--nr-layout-width',px(item.width));
       put(n,'--nr-layout-x','0px'); put(n,'--nr-layout-y','0px');
-      n.setAttribute('data-nr-layout-role',role); if(role!=='account' && role!=='notify' && role!=='cart') ro.observe(n);
+      n.setAttribute('data-nr-layout-role',role); if(!['account','notify','cart','menu','pay'].includes(role)) ro.observe(n);
     }
     return n;
   }
   function openAncestors() {
-    const needed=new Set();
-    for(const n of items.keys()) for(let p=n.parentElement;p && p!==document.body && p!==root();p=p.parentElement) {
+    const needed=new Set(), nextPaths=new Map();
+    const layers={account:80,notify:90,cart:90,menu:90,pay:90,search:30,shortcuts:10,timeboard:5,weather:8,stock:8};
+    for(const [n,item] of items) for(let p=n.parentElement;p && p!==document.body && p!==root();p=p.parentElement) {
       if(opened.has(p) || /hidden|clip|auto|scroll/.test(getComputedStyle(p).overflow+' '+getComputedStyle(p).overflowX+' '+getComputedStyle(p).overflowY)) needed.add(p);
+      if(!items.has(p)) nextPaths.set(p,Math.max(nextPaths.get(p)||0,layers[item.role]||1));
     }
     for(const n of opened) if(!needed.has(n)) n.removeAttribute('data-nr-layout-open');
     for(const n of needed) if(!opened.has(n)) n.setAttribute('data-nr-layout-open','');
     opened.clear(); for(const n of needed) opened.add(n);
+    for(const n of paths.keys()) if(!nextPaths.has(n)) {n.removeAttribute('data-nr-layout-path'); n.removeAttribute('data-nr-layout-unstick'); n.style.removeProperty('--nr-layout-layer');}
+    for(const [n,layer] of nextPaths) {
+      if(!paths.has(n)) n.setAttribute('data-nr-layout-path','');
+      put(n,'--nr-layout-layer',String(layer));
+      // A native sticky/fixed ancestor otherwise changes the document coordinate
+      // of its absolutely positioned children during scrolling.
+      if(/^(fixed|sticky)$/.test(getComputedStyle(n).position)) n.setAttribute('data-nr-layout-unstick','');
+    }
+    paths.clear(); for(const [n,layer] of nextPaths) paths.set(n,layer);
   }
   function place(n,x,y) {
     if(!n) return;
@@ -119,16 +132,21 @@
     const stock=findCard('stock',['증시','증시 정보'],'[data-nlog-area="finance.home"]');
     const notify=document.querySelector('#topNotiArea')||document.querySelector('button.btn_notify');
     const cart=document.querySelector('#topShoppingArea')||document.querySelector('a.link_shopping[data-nlog-area="header.cart"]');
-    const active=new Set([search,account,shortcuts,ad,weather,stock,notify,cart].filter(Boolean));
+    const menu=document.querySelector('#topAsideArea')||document.querySelector('#topAsideButton');
+    const pay=document.querySelector('#topPayArea')||document.querySelector('a.link_pay[data-nlog-area="header.pay"]');
+    const active=new Set([search,account,shortcuts,ad,weather,stock,notify,cart,menu,pay].filter(Boolean));
     for(const n of [...items.keys()]) if(!active.has(n)||!visible(n)) unmark(n);
     // Keep existing nodes (including iframes and native event handlers) in place.
     const s=mark(search,'search'), a=mark(account,'account'), c=mark(shortcuts,'shortcuts'), t=mark(ad,'timeboard');
     const weatherCard=mark(weather,'weather'), stockCard=mark(stock,'stock');
-    const n=mark(notify,'notify'), k=mark(cart,'cart');
+    const n=mark(notify,'notify'), k=mark(cart,'cart'), m=mark(menu,'menu'), p=mark(pay,'pay');
     if(!s) {clear();return;}
-    if(header!==head) {releaseHeader();header=head;header.setAttribute('data-nr-layout-reserve','');}
+    // Reserve the central stack in the main flow, not in the header's hit area.
+    const reserve=document.querySelector('#container, main#content, main#main')||head;
+    if(header!==reserve) {releaseHeader();header=reserve;header.setAttribute('data-nr-layout-reserve','');}
     root().setAttribute('data-nr-home-layout','');
     openAncestors();
+    if(c) put(c,'--nr-layout-width',px(Math.min(900,w-48)));
     // Central coordinates NEVER depend on account/menu height. Open menus overlay
     // the document instead of increasing the height of the central layout.
     const center=node=>Math.max(16,(w-rect(node).width)/2);
@@ -137,6 +155,8 @@
     const targets=[];
     const add=(node,x,y)=>{if(node)targets.push([node,x,y]);};
     add(a,accountX,64);
+    let left=24;
+    for(const control of [m,p]) if(control){add(control,left,16);left+=rect(control).width+18;}
     let right=w-24;
     for(const control of [k,n]) if(control){right-=rect(control).width;add(control,right,16);right-=18;}
     add(s,center(s),sy);
@@ -164,6 +184,9 @@
   function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;layout();});}}
   new MutationObserver(records=>{if(records.some(r=>r.type!=='attributes'||r.attributeName!=='style'||r.target.matches('iframe')))schedule();}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','style','data-nr-ad-kind','data-nr-selective-ads','data-nr-empty-ad-slot','hidden','aria-expanded','aria-selected']});
   window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
+  // Native sticky header state may update on scroll. Reconcile document coordinates,
+  // never use viewport-relative positions for weather/stock.
+  window.addEventListener('scroll',schedule,{passive:true});
   document.addEventListener('load',schedule,true);
   chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&changes.homeLayout){enabled=changes.homeLayout.newValue??true;schedule();}});
   chrome.storage.local.get({homeLayout:true}).then(s=>{enabled=s.homeLayout;schedule();});

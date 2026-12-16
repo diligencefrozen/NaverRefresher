@@ -33,8 +33,8 @@ html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] > .shortcut_list {
   display: flex !important;
   justify-content: center !important;
   align-items: flex-start !important;
-  flex-wrap: wrap !important;
-  gap: 0 10px !important;
+  flex-wrap: nowrap !important;
+  gap: 0 clamp(0px, .45vw, 10px) !important;
   width: 100% !important;
   max-width: 100% !important;
   padding: 0 !important;
@@ -42,8 +42,32 @@ html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] > .shortcut_list {
   box-sizing: border-box !important;
 }
 html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] > .shortcut_list > .shortcut_item {
-  flex: 0 0 auto !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
   float: none !important;
   margin-left: 0 !important;
   margin-right: 0 !important;
+}
+
+/* The moved nodes are document-positioned. Make the structural boxes transparent
+   to pointer hit-testing while preserving native descendants and their events. */
+html[data-nr-home-layout] [data-nr-layout-path] {
+  pointer-events: none !important;
+  z-index: var(--nr-layout-layer, auto) !important;
+}
+html[data-nr-home-layout] [data-nr-layout-path] > :not([data-nr-layout-path]),
+html[data-nr-home-layout] [data-nr-layout-role] {pointer-events: auto !important;}
+html[data-nr-home-layout] [data-nr-layout-unstick] {position: relative !important; top: auto !important; bottom: auto !important;}
+html[data-nr-home-layout] [data-nr-layout-role="menu"],
+html[data-nr-home-layout] [data-nr-layout-role="pay"] {z-index:90!important; overflow:visible!important;}
+/* Restore the complete native search outline even when NAVER switches its
+   header styling after scrolling. Do not resize the input vertically. */
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] {
+  border: 1px solid #03c75a !important;
+  border-radius: 34px !important;
+  background-color: var(--color_block_bg, Canvas) !important;
+}
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] > .search_group,
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] .search_group_inner {
+  width: 100% !important; max-width: 100% !important; box-sizing:border-box !important;
 }
