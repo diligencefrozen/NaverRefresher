@@ -17,3 +17,8 @@ html[data-nr-selective-ads][data-nr-frame-kind="unwanted"] body#gfp_sf_body {
   display: none !important;
 }
 /* Do not force display on timeboard: leave its original layout and state intact. */
+
+/* Explicit home slots; confirmed timeboards take precedence. */
+html[data-nr-home][data-nr-selective-ads] :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget,.nbanner_area,#da_public_left,#da_public_right,#veta_time2):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
+html[data-nr-home][data-nr-selective-ads] .banner_download.type_window[aria-label="웨일 브라우저 설치 안내"],
+html[data-nr-home][data-nr-selective-ads] img[src^="https://ssl.pstatic.net/melona/libs/"][alt^="[광고]"] {display:none!important;}

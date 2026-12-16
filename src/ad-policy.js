@@ -7,6 +7,7 @@
   const channel = 'NaverRefresher:ad-policy:1';
   const timeboard = '#ad-element.timeboard_basic, .timeboard_basic:has(a.link_timeboard), a.link_timeboard';
   const unwanted = '#ad-element.gfa_rollingboard, .gfa_rollingboard, .banner_ad_wrapper:has(a.image_link[href^="https://tivan.naver.com/gc/"]), [data-role="gfdTopimgWrapper"]';
+  if (isTop && ['www.naver.com','naver.com'].includes(location.hostname) && location.pathname === '/') document.documentElement?.setAttribute('data-nr-home','');
   let enabled = true, scheduled = false, previous = '';
   function classify() {
     // A positive timeboard match wins over other markers in the same frame.
@@ -25,6 +26,7 @@
   }
   function apply() {
     document.documentElement?.toggleAttribute('data-nr-selective-ads', enabled);
+    if (isTop && ['www.naver.com','naver.com'].includes(location.hostname) && location.pathname === '/') document.documentElement?.setAttribute('data-nr-home','');
     if (!isTop) document.documentElement?.setAttribute('data-nr-frame-kind', classify());
     report();
   }
