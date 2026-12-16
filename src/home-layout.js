@@ -2,7 +2,7 @@
 (() => {
   if (window !== window.top || !['www.naver.com','naver.com'].includes(location.hostname) || location.pathname !== '/') return;
   const root = () => document.documentElement;
-  const selector = 'iframe[data-nr-ad-kind="timeboard"], .timeboard_basic, a.link_timeboard';
+  const selector = 'iframe[data-nr-ad-kind="timeboard"], iframe[data-nr-preserve-ad], .timeboard_basic, a.link_timeboard';
   const cardSelector = '[class*="Layout-module__content_area"], [role="region"]';
   const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width'];
   const items = new Map();
@@ -59,7 +59,7 @@
     // Do not use the right column or any explicit unwanted slot as fallback.
     const excluded='#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget,.nbanner_area,#da_public_left,#da_public_right,#veta_time2,#account,#right-content,#right_content';
     const known=document.querySelector('#top-ad,#top_ad,#pc-main-ad-div-p_main_timeboard,[id*="timeboard" i]:not(iframe),[id*="main_left_top" i]:not(iframe)');
-    const eligible=f=>visible(f)&&isAdFrame(f)&&f.getAttribute('data-nr-ad-kind')!=='unwanted'&&!f.closest(excluded);
+    const eligible=f=>visible(f)&&isAdFrame(f)&&(f.closest('[data-nr-preserve-ad]') || f.getAttribute('data-nr-ad-kind')!=='unwanted')&&!f.closest(excluded);
     if(known && visible(known) && !known.closest(excluded)) {
       const frames=[...known.querySelectorAll('iframe')].filter(eligible);
       if(frames.length===1) return slotFor(frames[0]);
@@ -151,7 +151,14 @@
     // the document instead of increasing the height of the central layout.
     const center=node=>Math.max(16,(w-rect(node).width)/2);
     const accountX=a?Math.max(16,w-24-rect(a).width):0;
-    const sy=Math.max(230,Math.round(h*.42-rect(s).height/2));
+    // Fit the measured stack into the viewport where possible. Never shrink the ad.
+    const cards=[weatherCard,stockCard].filter(Boolean);
+    const gap=20, total=cards.reduce((sum,node)=>sum+rect(node).width,0)+gap*(cards.length-1);
+    const row=total<=w-32;
+    // Reserve the native ad height during brief reloads instead of moving the cards.
+    const adHeight=t?Math.max(130,rect(t).height):130;
+    const stackHeight=rect(s).height+(c?14+rect(c).height:0)+18+adHeight+(cards.length?16+(row?Math.max(...cards.map(node=>rect(node).height)):cards.reduce((sum,node)=>sum+rect(node).height,0)+gap*(cards.length-1)):0);
+    const sy=Math.max(96,Math.min(Math.round(h*.34-rect(s).height/2),Math.floor(h-stackHeight-20)));
     const targets=[];
     const add=(node,x,y)=>{if(node)targets.push([node,x,y]);};
     add(a,accountX,64);
@@ -161,13 +168,11 @@
     for(const control of [k,n]) if(control){right-=rect(control).width;add(control,right,16);right-=18;}
     add(s,center(s),sy);
     let end=sy+rect(s).height;
-    if(c){end+=18;add(c,center(c),end);end+=rect(c).height;}
-    if(t){end+=24;add(t,center(t),end);end+=rect(t).height;}
-    const cards=[weatherCard,stockCard].filter(Boolean);
+    if(c){end+=14;add(c,center(c),end);end+=rect(c).height;}
+    end+=18; if(t) add(t,center(t),end); end+=adHeight;
     if(cards.length){
-      const gap=20, total=cards.reduce((sum,node)=>sum+rect(node).width,0)+gap*(cards.length-1);
-      end+=20;
-      if(total<=w-32){
+      end+=16;
+      if(row){
         let x=(w-total)/2;
         for(const node of cards){add(node,x,end);x+=rect(node).width+gap;}
         end+=Math.max(...cards.map(node=>rect(node).height));
@@ -176,13 +181,13 @@
       }
     }
     // Reserve only the central stack. Do not include the expanding account panel.
-    put(header,'--nr-layout-reserve',px(Math.max(0,end+32-(rect(header).top+scrollY))));
+    put(header,'--nr-layout-reserve',px(Math.max(0,end+20-(rect(header).top+scrollY))));
     for(const [node,x,y] of targets) place(node,x,y);
     // Recalibrate if positioned ancestors change when the header reserve is applied.
     for(const [node,x,y] of targets) place(node,x,y);
   }
   function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;layout();});}}
-  new MutationObserver(records=>{if(records.some(r=>r.type!=='attributes'||r.attributeName!=='style'||r.target.matches('iframe')))schedule();}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','style','data-nr-ad-kind','data-nr-selective-ads','data-nr-empty-ad-slot','hidden','aria-expanded','aria-selected']});
+  new MutationObserver(records=>{if(records.some(r=>r.type!=='attributes'||r.attributeName!=='style'||r.target.matches('iframe')))schedule();}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['id','class','src','style','data-nr-ad-kind','data-nr-selective-ads','data-nr-empty-ad-slot','data-nr-preserve-ad','hidden','aria-expanded','aria-selected']});
   window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
   // Native sticky header state may update on scroll. Reconcile document coordinates,
   // never use viewport-relative positions for weather/stock.

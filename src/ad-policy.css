@@ -1,35 +1,33 @@
 /* Only identified unwanted creatives are hidden. Unknown frames remain visible. */
-html[data-nr-selective-ads] a.link_service:has(.service_ad),
-html[data-nr-selective-ads] a.link_service:has(.ico_ad),
-html[data-nr-selective-ads] li:has(> a.link_service:only-child .service_ad),
-html[data-nr-selective-ads] li:has(> a.link_service:only-child .ico_ad),
-html[data-nr-selective-ads] #ad-element.gfa_rollingboard:not(:has(a.link_timeboard)),
-html[data-nr-selective-ads] .gfa_rollingboard:not(:has(a.link_timeboard)),
-html[data-nr-selective-ads] .banner_ad_wrapper:has(a.image_link[href^="https://tivan.naver.com/gc/"]):not(:has(.timeboard_basic, a.link_timeboard, iframe[data-nr-ad-kind="timeboard"])),
-html[data-nr-selective-ads] [data-role="gfdTopimgWrapper"]:not(:has(.timeboard_basic, a.link_timeboard)),
-html[data-nr-selective-ads] iframe[data-nr-ad-kind="unwanted"],
-html[data-nr-selective-ads] .nbanner_area:not(:has(.timeboard_basic, a.link_timeboard, iframe:not([data-nr-ad-kind="unwanted"]))),
-html[data-nr-selective-ads] :is(#da_public_left,#da_public_right,#veta_time2):not(:has(.timeboard_basic, a.link_timeboard, iframe:not([data-nr-ad-kind="unwanted"]))) {
-  display: none !important;
-}
-/* A confirmed ad-only document can be blanked; the parent also collapses its iframe. */
-html[data-nr-selective-ads][data-nr-frame-kind="unwanted"] body#gfp_sf_body {
-  display: none !important;
-}
+html[data-nr-selective-ads] a.link_service:has(.service_ad):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] a.link_service:has(.ico_ad):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] li:has(> a.link_service:only-child .service_ad):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] li:has(> a.link_service:only-child .ico_ad):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] #ad-element.gfa_rollingboard:not(:has(a.link_timeboard)):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] .gfa_rollingboard:not(:has(a.link_timeboard)):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] .banner_ad_wrapper:has(a.image_link[href^="https://tivan.naver.com/gc/"]):not(:has(.timeboard_basic, a.link_timeboard, iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] [data-role="gfdTopimgWrapper"]:not(:has(.timeboard_basic, a.link_timeboard)):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] iframe[data-nr-ad-kind="unwanted"]:not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] .nbanner_area:not(:has(.timeboard_basic, a.link_timeboard, iframe:not([data-nr-ad-kind="unwanted"]))):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-selective-ads] :is(#da_public_left,#da_public_right,#veta_time2):not(:has(.timeboard_basic, a.link_timeboard, iframe:not([data-nr-ad-kind="unwanted"]))):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *) {display:none!important;}
+
+/* Child documents remain untouched; only top-level slots are filtered. */
+
 /* Do not force display on timeboard: leave its original layout and state intact. */
 
 /* Explicit home slots; confirmed timeboards take precedence. */
-html[data-nr-home][data-nr-selective-ads] :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget,.nbanner_area,#da_public_left,#da_public_right,#veta_time2):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
-html[data-nr-home][data-nr-selective-ads] .banner_download.type_window[aria-label="웨일 브라우저 설치 안내"],
-html[data-nr-home][data-nr-selective-ads] img[src^="https://ssl.pstatic.net/melona/libs/"][alt^="[광고]"] {display:none!important;}
+html[data-nr-home][data-nr-selective-ads] :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget,.nbanner_area,#da_public_left,#da_public_right,#veta_time2):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-home][data-nr-selective-ads] .banner_download.type_window[aria-label="웨일 브라우저 설치 안내"]:not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-home][data-nr-selective-ads] img[src^="https://ssl.pstatic.net/melona/libs/"][alt^="[광고]"]:not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *) {display:none!important;}
+
 
 /* Collapse the bordered outer slot too, not just its already-hidden iframe.
    A positively identified timeboard always wins. */
-html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(> :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
-html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(iframe[data-nr-ad-kind="unwanted"]):not(:has(.timeboard_basic,a.link_timeboard,iframe:not([data-nr-ad-kind="unwanted"]))) {display:none!important;}
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(> :is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(iframe[data-nr-ad-kind="unwanted"]):not(:has(.timeboard_basic,a.link_timeboard,iframe:not([data-nr-ad-kind="unwanted"]))):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *) {display:none!important;}
+
 
 /* Collapse nested or empty ad-only wrappers, never a live unknown/timeboard. */
-html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(:is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])),
-html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"][data-nr-empty-ad-slot]:not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])) {
-  display:none!important;
-}
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(:is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
+html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"][data-nr-empty-ad-slot]:not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *) {display:none!important;}
+
