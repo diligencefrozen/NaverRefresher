@@ -9,6 +9,8 @@ html[data-nr-home-layout] [data-nr-layout-role] {
   transform: none !important;
   translate: none !important;
   box-sizing: border-box !important;
+}
+html[data-nr-home-layout] [data-nr-layout-role]:not([data-nr-layout-role="search"]) {
   width: var(--nr-layout-width) !important;
   max-width: none !important;
 }
@@ -67,7 +69,12 @@ html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] {
   border-radius: 34px !important;
   background-color: var(--color_block_bg, Canvas) !important;
 }
-html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] > .search_group,
-html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] .search_group_inner {
-  width: 100% !important; max-width: 100% !important; box-sizing:border-box !important;
+/* Leave the native search-group width and focus-dependent sizing intact. */
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"]:focus-within {
+  overflow: visible !important;
+  z-index: 100 !important;
+}
+html[data-nr-home-layout] [data-nr-layout-path]:has(#search_area:focus-within) {
+  overflow: visible !important;
+  z-index: 100 !important;
 }

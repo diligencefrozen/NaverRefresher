@@ -1,27 +1,28 @@
 {
   "manifest_version": 3,
-  "name": "Naver Focus",
-  "short_name": "Naver Focus",
+  "name": "NaverRefresher",
+  "short_name": "NaverRefresher",
   "version": "0.2.0",
-  "description": "네이버 뉴스·댓글·화면을 사용자가 원하는 방식으로 정리하는 개인화 확장 프로그램",
+  "description": "나에게 맞는 네이버. Google 검색과 화면 정리.",
   "minimum_chrome_version": "121",
   "permissions": [
     "storage",
-    "activeTab",
-    "contextMenus"
+    "scripting"
   ],
   "host_permissions": [
     "https://*.naver.com/*",
-    "https://www.google.com/*"
+    "https://naver.com/*",
+    "https://*.pstatic.net/*",
+    "https://www.google.com/*",
+    "https://www.google.co.kr/*"
   ],
   "background": {
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_popup": "src/ui/popup/popup.html",
-    "default_title": "Naver Focus"
+    "default_popup": "src/popup.html",
+    "default_title": "NaverRefresher"
   },
-  "options_page": "src/ui/options/options.html",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -33,31 +34,35 @@
       "matches": [
         "https://www.naver.com/*",
         "https://naver.com/*",
-        "https://news.naver.com/*",
-        "https://n.news.naver.com/*",
-        "https://media.naver.com/*",
-        "https://m.news.naver.com/*",
-        "https://search.naver.com/*",
-        "https://m.search.naver.com/*"
+        "https://search.naver.com/*"
       ],
       "css": [
         "src/content.css",
-        "src/search/google-search.css"
+        "src/home-layout.css"
       ],
       "js": [
-        "src/core/constants.js",
-        "src/core/storage.js",
-        "src/core/dom-bus.js",
-        "src/core/ui.js",
-        "src/cleaner/area-picker.js",
-        "src/comments/comment-blocker.js",
-        "src/news/news-filter.js",
-        "src/home/focus-home.js",
-        "src/search/google-search.js",
-        "src/content-entry.js"
+        "src/settings.js",
+        "src/content.js",
+        "src/home-layout.js"
       ],
       "run_at": "document_start",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*.naver.com/*",
+        "https://naver.com/*",
+        "https://*.pstatic.net/*"
+      ],
+      "css": [
+        "src/ad-policy.css"
+      ],
+      "js": [
+        "src/ad-policy.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
     }
   ]
 }
