@@ -224,12 +224,20 @@ html[data-ng-replace] #main_pack > :not(#ng-results) { display:none !important; 
 @media(max-width:600px){#ng-results .ng-top{padding:20px 16px;}#ng-results .ng-headline{font-size:28px;}}
 @media(prefers-reduced-motion:reduce){#ng-results *,#ng-results *::before,#ng-results *::after{animation:none!important;transition:none!important;}}
 
-/* Cafe cleanup persists across SPA routes; no news-site cleanup rules. */
+/* Cafe cleanup persists across SPA routes. */
 html[data-ng-cafe-home] :is(.section_home_town, .aside_feed > .feed_popular, .editors_pick, .home_theme),
 html[data-ng-cafe-home] a.btn_gnb:is([data-nlog-area="gnb.goto_popular"], [data-nlog-area="gnb.goto_region"], [href="/ca-fe/home/cafe-hots"], [href="/ca-fe/home/town"]) {
   display: none !important;
 }
 /* Collapse only an otherwise empty sidebar; preserve other sidebar widgets. */
 html[data-ng-cafe-home] .aside_feed:has(> .feed_popular):not(:has(> :not(.feed_popular, script, style, template))) {
+  display: none !important;
+}
+
+
+/* Hide the news subscription panel even if background CSS delivery fails. */
+html[data-ng-news-aside-hide] div.news_common_aside,
+html[data-ng-news-aside-hide] div.main_aside_inner._MAIN_ASIDE_INNER,
+html[data-ng-news-aside-hide] iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
   display: none !important;
 }

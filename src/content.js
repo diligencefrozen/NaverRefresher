@@ -1,14 +1,74 @@
 (() => {
   const isSearch=location.hostname==='search.naver.com';
   const isCafe=location.hostname==='section.cafe.naver.com';
-  // News-site cleanup has been withdrawn; keep native news pages intact.
-  if(location.hostname==='news.naver.com'||location.hostname==='n.news.naver.com')return;
+  const isNews=location.hostname==='news.naver.com'||location.hostname.endsWith('.news.naver.com');
+  if(isNews){
+    // Apply the exact selectors at USER origin across the entire news document.
+    const newsCss=`div > div > div > div > div > div > ul > li:nth-of-type(10) > a,
+div > div > div > div > div > div > ul > li:nth-of-type(13),
+div > div > div > div > div > div > ul > li:nth-of-type(9) > a,
+div.ccb_banner_wrap,
+div.main_brick_item._short_subscribe_banner_card_wrapper,
+div[persist-key][data-nlog-data][data-nlog-params][bis_skin_checked][style],
+li:nth-of-type(10),
+li:nth-of-type(11),
+li:nth-of-type(12),
+li:nth-of-type(13),
+li:nth-of-type(14),
+li:nth-of-type(9) > a > span,
+span:nth-of-type(4) > a,
+div.comp_feed_wrap.as_type_plain.mobile_hidden:has(a[href="https://media.naver.com/algorithm"]),
+a[data-nlog-area="gnb.premium"][href^="https://contents.premium.naver.com"],
+div.outside_area._OUTSIDE_AREA,
+div.ct_snb_banner,
+div.feed_wrapper,
+div.newsct_journalist,
+div#channelBanner,
+div#channelBannerEvent,
+div.media_end_linked,
+div.promotion,
+div.related_issue,
+div.r_group_comp.ad_box:has([data-unitid="p_news_newsend"]),
+div.ends_btn._LIKE_HIDE,
+div.more_news2_wrap,
+div.news_common_aside,
+div.main_aside_inner._MAIN_ASIDE_INNER,
+iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
+  display: none !important;
+}`;
+    let enabled=false, changed=false, applied=false, queue=Promise.resolve();
+    function applyAsideCleanup(){
+      document.documentElement?.toggleAttribute('data-ng-news-aside-hide',enabled);
+    }
+    document.addEventListener('DOMContentLoaded',applyAsideCleanup,{once:true});
+    function applyNews(){
+      applyAsideCleanup();
+      queue=queue.catch(()=>{}).then(async()=>{
+        const next=enabled;
+        if(next===applied)return;
+        try{
+          const result=await chrome.runtime.sendMessage({type:'css',old:applied?newsCss:'',css:next?newsCss:''});
+          if(result?.ok)applied=next;
+          else console.warn('[NaverRefresher] News CSS:',result?.error);
+        }catch(e){console.warn('[NaverRefresher] News CSS:',e);}
+      });
+    }
+    chrome.storage.onChanged.addListener((changes,area)=>{
+      if(area!=='local'||!('feed' in changes))return;
+      changed=true;enabled=!!(changes.feed.newValue??DEFAULTS.feed);applyNews();
+    });
+    chrome.storage.local.get({feed:DEFAULTS.feed}).then(value=>{
+      if(!changed)enabled=!!value.feed;applyNews();
+    });
+    window.addEventListener('pageshow',applyNews);
+    return;
+  }
   if(isCafe){
-    // The Cafe SPA reuses its document across home, feed, notifications and chat.
-    // Keep the switch on the document root rather than binding it to a route.
+    // Keep cleanup independent of Cafe SPA route changes.
+    const cleanupAttribute='data-ng-cafe-home';
     let enabled=false, changed=false;
     function applyCleanup(){
-      document.documentElement?.toggleAttribute('data-ng-cafe-home',enabled);
+      document.documentElement?.toggleAttribute(cleanupAttribute,enabled);
     }
     chrome.storage.onChanged.addListener((changes,area)=>{
       if(area!=='local'||!('feed' in changes))return;

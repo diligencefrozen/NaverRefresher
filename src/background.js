@@ -37,7 +37,8 @@ async function search(message, sender) {
 chrome.runtime.onMessage.addListener((m,sender,reply)=>{
   if(!sender.tab?.id||sender.frameId!==0)return;
   let source;try{source=new URL(sender.url);}catch{return;}
-  if(source.protocol!=='https:'||!['www.naver.com','naver.com','search.naver.com'].includes(source.hostname))return;
+  const isNews=source.hostname==='news.naver.com'||source.hostname.endsWith('.news.naver.com');
+  if(source.protocol!=='https:'||(!['www.naver.com','naver.com','search.naver.com'].includes(source.hostname)&&!(isNews&&m?.type==='css')))return;
   if(m?.type==='cancel'){stop(sender.tab.id);reply({ok:true});return;}
   if(m?.type==='search'&&source.hostname==='search.naver.com'){search(m,sender).then(reply).catch(()=>reply({ok:false,error:'검색 요청 실패'}));return true;}
   if(m?.type==='css'){

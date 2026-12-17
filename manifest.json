@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "NaverRefresher",
   "short_name": "NaverRefresher",
-  "version": "0.2.0",
-  "description": "나에게 맞는 네이버. Google 검색과 화면 정리.",
+  "version": "1.1216.2026",
+  "description": "네이버를 사용자가 원하는 방식으로 정리합니다.",
   "minimum_chrome_version": "121",
   "permissions": [
     "storage",
@@ -50,7 +50,8 @@
     },
     {
       "matches": [
-        "https://section.cafe.naver.com/ca-fe/*"
+        "https://section.cafe.naver.com/ca-fe/*",
+        "https://*.news.naver.com/*"
       ],
       "css": [
         "src/content.css"
