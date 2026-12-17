@@ -3,7 +3,7 @@
   "name": "NaverRefresher",
   "short_name": "NaverRefresher",
   "version": "1.1216.2026",
-  "description": "네이버를 사용자가 원하는 방식으로 정리합니다.",
+  "description": "네이버의 불필요한 요소를 차단하고, 검색엔진을 개선합니다.",
   "minimum_chrome_version": "121",
   "permissions": [
     "storage",
