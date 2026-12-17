@@ -50,8 +50,6 @@
     },
     {
       "matches": [
-        "https://news.naver.com/*",
-        "https://n.news.naver.com/*",
         "https://section.cafe.naver.com/ca-fe/*"
       ],
       "css": [

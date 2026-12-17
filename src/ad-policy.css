@@ -31,3 +31,8 @@ html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:
 html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"]:has(:is(#right-ad-1,#pc-main-ad-div-p_main_rightside_understock,#pc-main-ad-div-p_main_rightbottom_widget)):not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *),
 html[data-nr-home][data-nr-selective-ads] [class*="Layout-module__banner_area"][data-nr-empty-ad-slot]:not(:has(.timeboard_basic,a.link_timeboard,iframe[data-nr-ad-kind="timeboard"])):not([data-nr-preserve-ad], [data-nr-preserve-ad] *, :has([data-nr-preserve-ad]), #top-ad, #top-ad *, #top_ad, #top_ad *, [id*="timeboard" i], [id*="timeboard" i] *, [id*="main_left_top" i], [id*="main_left_top" i] *, .timeboard_basic, .timeboard_basic *, a.link_timeboard, a.link_timeboard *) {display:none!important;}
 
+
+/* Hide the home right-shopping recommendation without touching the timeboard. */
+html[data-nr-home][data-nr-selective-ads] iframe[title="right-shopping"][src^="https://recoshopping.naver.com/"] {
+  display: none !important;
+}

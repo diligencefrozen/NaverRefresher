@@ -1,27 +1,27 @@
 (() => {
   const isSearch=location.hostname==='search.naver.com';
-  const isNewsHome=location.hostname==='news.naver.com';
-  const isNewsArticle=location.hostname==='n.news.naver.com';
   const isCafe=location.hostname==='section.cafe.naver.com';
-  if(isNewsHome||isNewsArticle||isCafe){
-    let clean={news:DEFAULTS.news,feed:DEFAULTS.feed};
+  // News-site cleanup has been withdrawn; keep native news pages intact.
+  if(location.hostname==='news.naver.com'||location.hostname==='n.news.naver.com')return;
+  if(isCafe){
+    // The Cafe SPA reuses its document across home, feed, notifications and chat.
+    // Keep the switch on the document root rather than binding it to a route.
+    let enabled=false, changed=false;
     function applyCleanup(){
-      const root=document.documentElement;if(!root)return;
-      root.toggleAttribute('data-ng-news-home',isNewsHome&&!!clean.news);
-      root.toggleAttribute('data-ng-news-clips',(isNewsHome||isNewsArticle)&&!!clean.news);
-      root.toggleAttribute('data-ng-cafe-home',isCafe&&/^\/ca-fe\/home\/?$/.test(location.pathname)&&!!clean.feed);
+      document.documentElement?.toggleAttribute('data-ng-cafe-home',enabled);
     }
     chrome.storage.onChanged.addListener((changes,area)=>{
-      if(area!=='local')return;
-      for(const key of ['news','feed'])if(key in changes)clean[key]=changes[key].newValue??DEFAULTS[key];
+      if(area!=='local'||!('feed' in changes))return;
+      changed=true;
+      enabled=!!(changes.feed.newValue??DEFAULTS.feed);
       applyCleanup();
     });
-    chrome.storage.local.get(clean).then(value=>{clean=value;applyCleanup();});
+    chrome.storage.local.get({feed:DEFAULTS.feed}).then(value=>{
+      if(!changed)enabled=!!value.feed;
+      applyCleanup();
+    });
     document.addEventListener('DOMContentLoaded',applyCleanup,{once:true});
     window.addEventListener('pageshow',applyCleanup);
-    window.addEventListener('popstate',applyCleanup);
-    // The Cafe home is a SPA; update the scope on same-document navigations.
-    if(isCafe)window.navigation?.addEventListener('navigatesuccess',applyCleanup);
     return;
   }
   const flags=['news','shopping','feed','widget'];

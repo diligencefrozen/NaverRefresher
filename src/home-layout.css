@@ -67,7 +67,7 @@ html[data-nr-home-layout] [data-nr-layout-role="pay"] {z-index:90!important; ove
 html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] {
   /* Fit the shell to its native controls, including the scrolled header. */
   width: var(--nr-layout-search-width, var(--nr-layout-width)) !important;
-  max-width: calc(100vw - 32px) !important;
+  max-width: calc(100vw - 36px) !important;
   border: 1px solid #03c75a !important;
   border-radius: 34px !important;
   background-color: var(--color_block_bg, Canvas) !important;
@@ -94,7 +94,26 @@ html[data-nr-home-layout] [data-nr-layout-path]:has(#search_area:focus-within) {
   z-index: 100 !important;
 }
 
-/* Inset the native N mark without moving the input or the search buttons. */
-html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] .ico_n_logo_svg {
-  translate: 8px 0 !important;
+/* Keep native logo/doodle animation untouched. Draw the outline above the
+   search row, with room for the full logo on both animated and static frames.
+   Do not clip the search suggestions or intercept any pointer events. */
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] {
+  border-color: transparent !important;
+}
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"]::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: -1px -17px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #03c75a !important;
+  border-radius: 34px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
 }

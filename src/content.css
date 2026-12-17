@@ -224,12 +224,9 @@ html[data-ng-replace] #main_pack > :not(#ng-results) { display:none !important; 
 @media(max-width:600px){#ng-results .ng-top{padding:20px 16px;}#ng-results .ng-headline{font-size:28px;}}
 @media(prefers-reduced-motion:reduce){#ng-results *,#ng-results *::before,#ng-results *::after{animation:none!important;transition:none!important;}}
 
-/* Existing cleanup switch: only the supplied News and Cafe components.
-   Scoped by host/path in content.js, not by unstable Vue data-v attributes. */
-html[data-ng-news-home] :is(.comp_news_subscribe:has(.cns_series_list, .cns_reporter_list), .comp_news_issue.comp_news_subscribe, .comp_journal_subscribe, .comp_news_broadcast),
-html[data-ng-news-clips] .comp_feed_wrap[data-template-id^="FEED_OFFICE_SHORTFORM_"],
+/* Cafe cleanup persists across SPA routes; no news-site cleanup rules. */
 html[data-ng-cafe-home] :is(.section_home_town, .aside_feed > .feed_popular, .editors_pick, .home_theme),
-html[data-ng-cafe-home] a.btn_gnb:is([data-nlog-area="gnb.goto_popular"], [data-nlog-area="gnb.goto_region"]) {
+html[data-ng-cafe-home] a.btn_gnb:is([data-nlog-area="gnb.goto_popular"], [data-nlog-area="gnb.goto_region"], [href="/ca-fe/home/cafe-hots"], [href="/ca-fe/home/town"]) {
   display: none !important;
 }
 /* Collapse only an otherwise empty sidebar; preserve other sidebar widgets. */
