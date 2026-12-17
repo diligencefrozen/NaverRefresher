@@ -1,5 +1,29 @@
 (() => {
   const isSearch=location.hostname==='search.naver.com';
+  const isNewsHome=location.hostname==='news.naver.com';
+  const isNewsArticle=location.hostname==='n.news.naver.com';
+  const isCafe=location.hostname==='section.cafe.naver.com';
+  if(isNewsHome||isNewsArticle||isCafe){
+    let clean={news:DEFAULTS.news,feed:DEFAULTS.feed};
+    function applyCleanup(){
+      const root=document.documentElement;if(!root)return;
+      root.toggleAttribute('data-ng-news-home',isNewsHome&&!!clean.news);
+      root.toggleAttribute('data-ng-news-clips',(isNewsHome||isNewsArticle)&&!!clean.news);
+      root.toggleAttribute('data-ng-cafe-home',isCafe&&/^\/ca-fe\/home\/?$/.test(location.pathname)&&!!clean.feed);
+    }
+    chrome.storage.onChanged.addListener((changes,area)=>{
+      if(area!=='local')return;
+      for(const key of ['news','feed'])if(key in changes)clean[key]=changes[key].newValue??DEFAULTS[key];
+      applyCleanup();
+    });
+    chrome.storage.local.get(clean).then(value=>{clean=value;applyCleanup();});
+    document.addEventListener('DOMContentLoaded',applyCleanup,{once:true});
+    window.addEventListener('pageshow',applyCleanup);
+    window.addEventListener('popstate',applyCleanup);
+    // The Cafe home is a SPA; update the scope on same-document navigations.
+    if(isCafe)window.navigation?.addEventListener('navigatesuccess',applyCleanup);
+    return;
+  }
   const flags=['news','shopping','feed','widget'];
   let settings={...DEFAULTS}, appliedCss='', cssQueue=Promise.resolve(), panel=null, token=0, currentQuery='', page=0, temporaryNative=false, lastUrl='', pending=false;
   function root(){return document.documentElement;}
@@ -18,11 +42,10 @@
   function header(){
     panel.replaceChildren();
     const head=el('header','ng-top'), group=el('div','ng-brand');
-    group.append(el('div','ng-label','NAVERREFRESHER / SEARCH REIMAGINED'));
     const title=el('h1','ng-headline'), logo=el('span','ng-google');logo.setAttribute('aria-label','Google');
     [...'Google'].forEach((c,i)=>{const letter=el('span','ng-letter-'+i,c);letter.setAttribute('aria-hidden','true');logo.append(letter);});
     title.append(logo,el('span','ng-headline-tail','로 검색합니다.'));
-    group.append(title,el('p','ng-note','이 확장 프로그램이 네이버 웹 검색을 Google 결과로 대체합니다.'));
+    group.append(title);
     const actions=el('div','ng-header-actions');actions.append(btn('네이버 결과 보기',()=>{temporaryNative=true;reset();}));
     head.append(group,actions);panel.append(head);
   }

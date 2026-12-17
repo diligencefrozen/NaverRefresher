@@ -4,7 +4,7 @@
   const root = () => document.documentElement;
   const selector = 'iframe[data-nr-ad-kind="timeboard"], iframe[data-nr-preserve-ad], .timeboard_basic, a.link_timeboard';
   const cardSelector = '[class*="Layout-module__content_area"], [role="region"]';
-  const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width'];
+  const vars = ['--nr-layout-x','--nr-layout-y','--nr-layout-width','--nr-layout-search-width'];
   const items = new Map();
   const opened = new Set();
   const paths = new Map();
@@ -86,7 +86,13 @@
     if(!n || !visible(n)) return null;
     let item=items.get(n);
     if(!item) {
-      item={role,width:rect(n).width,x:0,y:0}; items.set(n,item);
+      let width=rect(n).width;
+      if(role==='search' && scrollY>1) {
+        const form=n.querySelector('#sform');
+        const formWidth=form?rect(form).width:0;
+        width=Math.min(width,formWidth>0?formWidth+2:width,706);
+      }
+      item={role,width,x:0,y:0}; items.set(n,item);
       put(n,'--nr-layout-width',px(item.width));
       put(n,'--nr-layout-x','0px'); put(n,'--nr-layout-y','0px');
       n.setAttribute('data-nr-layout-role',role); if(!['account','notify','cart','menu','pay'].includes(role)) ro.observe(n);
@@ -120,6 +126,32 @@
     item.y=Math.round(item.y+y-r.top-scrollY);
     put(n,'--nr-layout-x',px(item.x)); put(n,'--nr-layout-y',px(item.y));
   }
+  function fitSearch(n,w) {
+    // Start from the normal home width. The native header can reposition its
+    // input and buttons on scroll; fit the actual first row, not the dropdown.
+    const limit=w-32;
+    let width=Math.min(items.get(n).width,limit);
+    put(n,'--nr-layout-search-width',px(width));
+    const selector='#query, .search_logo, .search_input_box, .search_btns, .btn_search, .search_btn, button, a, [role="button"]';
+    for(let pass=0;pass<4;pass++) {
+      const shell=rect(n);
+      let right=shell.right-1;
+      for(const control of n.querySelectorAll(selector)) {
+        if(control.closest('#autoFrame, #ac_layer, #recent_search, .autocomplete, [class*="autocomplete"], [class*="recent_search"]')) continue;
+        if(!visible(control)) continue;
+        const r=rect(control);
+        // Only measure controls inside the height of the search row.
+        if(r.top<shell.top-3 || r.bottom>shell.bottom+3 || r.height<8 || r.width<8) continue;
+        right=Math.max(right,r.right);
+      }
+      const overflow=Math.ceil(right-shell.right+1);
+      if(overflow<=1 || width>=limit) break;
+      const next=Math.min(limit,width+overflow);
+      if(next<=width) break;
+      width=next;
+      put(n,'--nr-layout-search-width',px(width));
+    }
+  }
   function layout() {
     const w=root()?.clientWidth||0, h=window.innerHeight;
     const search=document.querySelector('#search_area');
@@ -146,6 +178,7 @@
     if(header!==reserve) {releaseHeader();header=reserve;header.setAttribute('data-nr-layout-reserve','');}
     root().setAttribute('data-nr-home-layout','');
     openAncestors();
+    fitSearch(s,w);
     if(c) put(c,'--nr-layout-width',px(Math.min(900,w-48)));
     // Central coordinates NEVER depend on account/menu height. Open menus overlay
     // the document instead of increasing the height of the central layout.

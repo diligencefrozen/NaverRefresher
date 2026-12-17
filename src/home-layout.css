@@ -65,11 +65,26 @@ html[data-nr-home-layout] [data-nr-layout-role="pay"] {z-index:90!important; ove
 /* Restore the complete native search outline even when NAVER switches its
    header styling after scrolling. Do not resize the input vertically. */
 html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] {
+  /* Fit the shell to its native controls, including the scrolled header. */
+  width: var(--nr-layout-search-width, var(--nr-layout-width)) !important;
+  max-width: calc(100vw - 32px) !important;
   border: 1px solid #03c75a !important;
   border-radius: 34px !important;
   background-color: var(--color_block_bg, Canvas) !important;
 }
-/* Leave the native search-group width and focus-dependent sizing intact. */
+/* The native group and form must use the same available width as the shell.
+   Do not clip the autocomplete/recent-search layer or change native control heights. */
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] :is(.search_group, .search_group_inner, #sform) {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"]:focus-within :is(#sform, .search_group, .search_input_box) {
+  overflow: visible !important;
+  clip-path: none !important;
+  mask-image: none !important;
+}
+/* Keep native focus and autocomplete behavior. */
 html[data-nr-home-layout] #search_area[data-nr-layout-role="search"]:focus-within {
   overflow: visible !important;
   z-index: 100 !important;

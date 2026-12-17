@@ -50,6 +50,22 @@
     },
     {
       "matches": [
+        "https://news.naver.com/*",
+        "https://n.news.naver.com/*",
+        "https://section.cafe.naver.com/ca-fe/*"
+      ],
+      "css": [
+        "src/content.css"
+      ],
+      "js": [
+        "src/settings.js",
+        "src/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
         "https://*.naver.com/*",
         "https://naver.com/*",
         "https://*.pstatic.net/*"
