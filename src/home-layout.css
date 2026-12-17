@@ -93,3 +93,8 @@ html[data-nr-home-layout] [data-nr-layout-path]:has(#search_area:focus-within) {
   overflow: visible !important;
   z-index: 100 !important;
 }
+
+/* Inset the native N mark without moving the input or the search buttons. */
+html[data-nr-home-layout] #search_area[data-nr-layout-role="search"] .ico_n_logo_svg {
+  translate: 8px 0 !important;
+}
