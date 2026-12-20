@@ -25,6 +25,7 @@
 - 정상적인 원본 화면을 우선한다. Google 실패 시 원본을 표시하고 자동 재시도하지 않는다. CAPTCHA를 우회하지 않는다. 미확인 광고와 타임보드를 보호하고 광고 요청, 노출·클릭 집계 및 iframe src를 조작하지 않는다.
 - 한국어 팝업, 접근성, 통합 정리와 독립 Google·CSS 설정을 유지한다. 메인의 지정 광고·우측 쇼핑 추천·웨일 설치 안내와 뉴스 방송뉴스 카드 숨김을 유지한다. 그 외 뉴스·카페 정리 선택자는 별도 요청 없이 바꾸지 않는다.
 - 작은 단위로 변경하고 원인, 영향, 복원 방법을 기록한다. 코드에 맞춰 README, PRIVACY, ARCHITECTURE 및 이 지침을 갱신한다. 버전 표시는 manifest를 기준으로 한다.
+- 서비스별 도구는 각 기능의 기본값을 OFF로 유지하고 통합 정리와 분리한다. 카페 접근 제한을 우회하지 않는다. 원고·댓글 본문이나 세션이 포함된 주소를 기록하지 않는다. 보관함의 삭제와 비활성화 시 원본 복원 경로를 유지한다.
 
 ## 파일 지도
 
@@ -39,6 +40,11 @@
 | `src/home-layout.js`, `src/home-layout.css` | 메인 원본 요소 배치·복원 |
 | `src/ad-policy.js`, `src/ad-policy.css` | 프레임 분류·전파, 보호, 배치 후보와 선택 숨김 |
 | `src/popup.html`, `src/popup.js`, `src/popup.css` | 한국어 팝업, 토글과 메인·검색·카페·뉴스·공통 CSS 편집 |
+| `src/tools.html`, `src/tools.js`, `src/tools.css` | 서비스별 설정과 보관함 관리 화면 |
+| `src/toolkit.js`, `src/service-tools.css` | 선택형 도구의 설정 조회, DOM 관찰·복원, 공통 표시 규칙 |
+| `src/cafe-tools.js`, `src/news-tools.js` | 카페 표시·필터·보관과 뉴스 제목 필터·댓글 영역 숨김 |
+| `src/blog-tools.js`, `src/place-tools.js` | 블로그 작성 통계와 장소 정보 복사·보관 |
+| `src/library.js` | 서비스 워커에서 발신자와 저장 항목을 확인하고 보관함 변경을 순차 처리 |
 
 ## 완료 보고
 

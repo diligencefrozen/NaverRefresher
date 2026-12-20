@@ -23,6 +23,7 @@
     "default_popup": "src/popup.html",
     "default_title": "NaverRefresher"
   },
+  "options_page": "src/tools.html",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -30,6 +31,29 @@
     "128": "icons/128.png"
   },
   "content_scripts": [
+    {
+      "matches": ["https://*.cafe.naver.com/*"],
+      "js": ["src/toolkit.js", "src/cafe-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://*.news.naver.com/*", "https://media.naver.com/*"],
+      "js": ["src/toolkit.js", "src/news-tools.js"],
+      "css": ["src/service-tools.css"]
+    },
+    {
+      "matches": ["https://*.blog.naver.com/*"],
+      "js": ["src/toolkit.js", "src/blog-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://map.naver.com/*", "https://*.place.naver.com/*"],
+      "js": ["src/toolkit.js", "src/place-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
     {
       "matches": ["https://*.naver.com/*", "https://naver.com/*"],
       "js": ["src/custom-css.js"],

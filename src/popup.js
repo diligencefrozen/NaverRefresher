@@ -1,5 +1,6 @@
 (async()=>{
  const $=id=>document.getElementById(id);
+ $('tools').addEventListener('click',()=>chrome.runtime.openOptionsPage().catch(()=>status('설정 화면을 열 수 없습니다.')));
  const controls=['google','clean','customEnabled','save','clear'];
  const tabs=[...document.querySelectorAll('.tabs button[data-key]')];
  const drafts={};
