@@ -1,6 +1,20 @@
 (async()=>{
  const $=id=>document.getElementById(id);
- $('tools').addEventListener('click',()=>chrome.runtime.openOptionsPage().catch(()=>status('설정 화면을 열 수 없습니다.')));
+ const main=document.querySelector('main');
+ $('tools').addEventListener('click',()=>{
+   if (!$('toolPanel').hasAttribute('src')) $('toolPanel').src='tools.html';
+   main.hidden=true;
+   $('services').hidden=false;
+   $('back').focus();
+ });
+ $('back').addEventListener('click',()=>{
+   $('services').hidden=true;
+   main.hidden=false;
+   $('tools').focus();
+ });
+ $('full').addEventListener('click',()=>chrome.runtime.openOptionsPage().catch(()=>{
+   $('toolStatus').textContent='설정 화면을 열 수 없습니다.';
+ }));
  const controls=['google','clean','customEnabled','save','clear'];
  const tabs=[...document.querySelectorAll('.tabs button[data-key]')];
  const drafts={};

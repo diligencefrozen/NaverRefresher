@@ -49,7 +49,7 @@
       "all_frames": true
     },
     {
-      "matches": ["https://map.naver.com/*", "https://*.place.naver.com/*"],
+      "matches": ["https://map.naver.com/*", "https://*.place.naver.com/*", "https://pt.map.naver.com/end-train/ends/pc/*"],
       "js": ["src/toolkit.js", "src/place-tools.js"],
       "css": ["src/service-tools.css"],
       "all_frames": true

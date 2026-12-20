@@ -1,6 +1,16 @@
 (() => {
   const {mount,element,button,words,normalize,text}=nrTools;
   if (window!==window.top && !/^https:\/\/([\w-]+\.)*blog\.naver\.com$/.test(location.ancestorOrigins?.[0])) return;
+  function paragraphText(paragraph) {
+    // SmartEditor puts the empty-state hint inside the paragraph itself.
+    const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
+    let result='';
+    while (walker.nextNode()) {
+      const node=walker.currentNode;
+      if (!node.parentElement.closest('.se-placeholder,.__se_placeholder,[aria-hidden="true"]')) result+=node.data;
+    }
+    return result.replace(/[\u200b\ufeff]/g,'');
+  }
   function draw(prefs,records,{part}) {
     const editor=document.querySelector('.se-editor .se-content,.se-editor .se-main-container,.se-main-container,.se-content');
     if (!editor || !editor.isConnected) return;
@@ -8,7 +18,7 @@
         !document.querySelector('.se-toolbar,.se-toolbar-container')) return;
     const paragraphs=[...editor.querySelectorAll('.se-text-paragraph')]
       .filter(p=>!p.closest('.se-documentTitle,.se-placeholder,.se-caption,[data-nf-owned]'));
-    const body=paragraphs.map(p=>p.textContent.replace(/[\u200b\ufeff]/g,'')).join('\n');
+    const body=paragraphs.map(paragraphText).join('\n');
     const length=Array.from(body).length;
     const compact=Array.from(body.replace(/\s/g,'')).length;
     const total=selector=>editor.querySelectorAll(selector).length;

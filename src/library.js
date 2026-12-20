@@ -25,8 +25,9 @@
     const place=key==='nrPlaces';
     if (!manage) {
       const source=new URL(sender.url);
-      const domain=place ? /^(map|(?:[\w-]+\.)*place)\.naver\.com$/ : /(^|\.)cafe\.naver\.com$/;
+      const domain=place ? /^(map|pt\.map|(?:[\w-]+\.)*place)\.naver\.com$/ : /(^|\.)cafe\.naver\.com$/;
       if (!sender.tab || source.protocol!=='https:' || !domain.test(source.hostname)) return false;
+      if (source.hostname==='pt.map.naver.com' && !source.pathname.startsWith('/end-train/ends/pc/')) return false;
       if (!['add','remove'].includes(action)) return false;
       const pref=place?'nrPlace':'nrCafe';
       if ((await chrome.storage.local.get(pref))[pref]?.[preferences[key]]!==true) return false;

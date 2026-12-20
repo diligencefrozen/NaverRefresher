@@ -4,26 +4,32 @@
   const pick=node=>node?.innerText?.replace(/\s+/g,' ').trim()||'';
   const places=new WeakMap();
   function currentPlace() {
-    const id=location.pathname.match(/\/(?:place|restaurant|hospital|accommodation|hairshop|attraction|cafe|booking|hotel|beauty)\/(\d{1,20})(?:\/|$)/)?.[1];
+    // On the map the detail iframe owns the panel, not the search shell.
+    if (location.hostname==='map.naver.com' && document.querySelector('#entryIframe')) return null;
+    const id=location.pathname.match(/\/(?:place|restaurant|hospital|accommodation|hairshop|attraction|cafe|booking|hotel|beauty|end-train\/ends\/pc)\/(\d{1,20})(?:\/|$)/)?.[1];
     if (!id) return null;
     const heading=document.querySelector('#_title > span:first-child, #_title h1') ||
-      document.querySelector('#_title, [data-place-id="'+id+'"] h1');
+      document.querySelector('#_title, [data-place-id="'+id+'"] h1') ||
+      (location.hostname!=='map.naver.com' && document.querySelector('header :is(h1,h2,h3),[role="banner"] [role="heading"]')) ||
+      (location.hostname==='pt.map.naver.com' && document.querySelector('h1,h2'));
     const title=pick(heading);
     if (!title || title.length>180 || !heading.getClientRects().length) return null;
     const previous=places.get(heading);
     if (previous && previous.id!==id && previous.title===title) return null;
     places.set(heading,{id,title});
-    const root=heading.closest('#app-root,#app,main') || document;
+    const root=heading.closest('#app-root,#app') || document;
     const fields=new Map();
     const phone=root.querySelector('a[href^="tel:"]')?.getAttribute('href').slice(4);
     if (phone && /^[+\d() -]{5,30}$/.test(phone)) fields.set('전화',phone);
-    for (const label of root.querySelectorAll('.place_section .blind, .place_section [class*="blind"], .place_section dt')) {
+    for (const label of root.querySelectorAll('.blind,[class*="blind"],dt,main span,li > span')) {
+      if (label.childElementCount || label.closest('[data-nf-owned]')) continue;
       const key=label.textContent.trim();
-      if (!['주소','전화번호','영업시간','운영시간','홈페이지'].includes(key)) continue;
-      const row=label.closest('dt')?.nextElementSibling || label.parentElement?.parentElement;
+      if (!['주소','전화번호','연락처','영업시간','운영시간','홈페이지'].includes(key)) continue;
+      const row=label.closest('dt')?.nextElementSibling || label.closest('li') || label.parentElement?.parentElement;
       if (!row || !row.getClientRects().length || row.querySelector('h1,h2,h3')) continue;
-      const value=pick(row).replace(key,'').replace(/복사|펼쳐보기|접기|더보기/g,' ').replace(/\s+/g,' ').trim();
-      if (value && value.length<=450) fields.set(key==='전화번호'?'전화':key,value);
+      const source=key==='주소' ? row.querySelector('button') || row : row;
+      const value=pick(source).replace(key,'').replace(/복사|펼쳐보기|접기|더보기/g,' ').replace(/\s+/g,' ').trim();
+      if (value && value.length<=450 && value!==key) fields.set(['전화번호','연락처'].includes(key)?'전화':key,value);
     }
     const lines=[...fields].map(([k,v])=>k+'  '+v);
     for (const section of root.querySelectorAll('.place_section')) {
@@ -47,7 +53,17 @@
         const info=currentPlace();
         if (info?.id!==place.id || info.title!==place.title) return;
         try {
-          await navigator.clipboard.writeText(description(info));
+          const value=description(info);
+          text(preview,value);
+          if (window===window.top) await navigator.clipboard.writeText(value);
+          else {
+            // Embedded place pages may not have Clipboard API access. Keep the
+            // visible preview selected for Ctrl+C if Chrome declines the copy.
+            const selection=window.getSelection();
+            selection.selectAllChildren(preview);
+            if (!document.execCommand('copy')) throw new Error();
+            selection.removeAllRanges();
+          }
           text(message,'복사했습니다.');
         } catch {text(message,'위 내용을 선택해서 복사해 주세요.');}
       });

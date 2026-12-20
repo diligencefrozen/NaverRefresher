@@ -5,7 +5,16 @@
   const host=/(^|\.)cafe\.naver\.com$/;
   const rowSelector='tr,.ArticleItem,.article_item,.ArticleListItem,.article-list-item,.board_item,li';
   const authorSelector='.p-nick,.nickname,.nick,.nick_area .m-tcol-c,.article_writer,.user_name,.comment_nickname,.WriterInfo .nickname';
-  const gradeSelector='.member_level,.level,.grade,.nick_level,.level_icon img,.MemberLevel img,img[src*="/level"]';
+  const gradeSelector='.member_level,.level,.grade,.nick_level,.level_icon img,.MemberLevel img,img[src*="/level"],[alt*="멤버등급"],[title*="멤버등급"],[aria-label*="멤버등급"]';
+  function memberLevel(box,author) {
+    const grade=box.querySelector(gradeSelector);
+    const button=author?.closest('button') || author?.querySelector('button');
+    const label=grade?.getAttribute('alt') || grade?.getAttribute('title') ||
+      grade?.getAttribute('aria-label') || value(grade) ||
+      button?.getAttribute('aria-label') || value(button);
+    const match=label.match(/멤버\s*등급\s*[:：]?\s*(.+)$/);
+    return normalize(match?.[1] || (grade ? label : ''));
+  }
   const bodySelector='.ArticleContentBox .article_viewer,.ArticleContentBox .se-main-container,.article_viewer,#postContent,.ArticleViewer';
   const titleSelector='.ArticleContentBox .title_text,.ArticleTitle .title_text,.tit-box .title_text,.tit-box .b,.ArticleHeader h3';
   const options=['read','likes','bookmarks','filter','notes','members','dark','right','media','search'];
@@ -64,8 +73,7 @@
       if (scope && scope!==club) return;
       const author=box.querySelector(authorSelector);
       const name=normalize(value(author));
-      const grade=box.querySelector(gradeSelector);
-      const level=normalize(grade?.getAttribute('alt') || grade?.getAttribute('title') || value(grade));
+      const level=memberLevel(box,author);
       const memberId=club+'/'+name;
       if (!profileOnly && prefs.members && muted.has(memberId)) {
         mark(box,'filtered','hide');
@@ -240,16 +248,34 @@
       panel.append(link);
     }
   }
+  function columns(prefs,ui) {
+    if (window!==window.top) return;
+    const menu=document.querySelector('#group-area') ||
+      [...document.querySelectorAll('[role="menuitem"],a[href*="/menus/"]')].find(node=>value(node).includes('전체글보기'));
+    const content=document.querySelector('#main-area,iframe[name="cafe_main"],iframe[src*="/ca-fe/cafes/"]') ||
+      document.querySelector('table:has(a[href*="/articles/"])');
+    if (!menu || !content) return;
+    // The current cafe layout uses two sibling columns without the legacy IDs.
+    let side=menu, main=content;
+    while (side.parentElement && !side.parentElement.contains(main)) side=side.parentElement;
+    const parent=side.parentElement;
+    if (!parent || parent===document.body || side.contains(main)) return;
+    while (main.parentElement && main.parentElement!==parent) main=main.parentElement;
+    if (main===side || main.parentElement!==parent || side.offsetWidth<140 ||
+        side.offsetWidth>350 || main.offsetWidth<500) return;
+    if (prefs.dark) {
+      ui.mark(side,'cafe-side');
+      ui.mark(main,'cafe-content');
+    }
+    if (prefs.right && [...parent.children].every(node=>node===side || node===main || !node.offsetWidth)) {
+      ui.mark(parent,'cafe-columns');
+      ui.mark(side,'menu-right');
+      ui.mark(main,'main-left');
+    }
+  }
   function draw(prefs,records,ui) {
     if (prefs.dark) ui.mark(document.documentElement,'cafe-dark');
-    if (prefs.right) {
-      const menu=document.querySelector('#group-area');
-      const content=document.querySelector('#main-area');
-      if (menu && content && menu.parentElement===content.parentElement) {
-        ui.mark(menu,'menu-right');
-        ui.mark(content,'main-left');
-      }
-    }
+    if (prefs.dark || prefs.right) columns(prefs,ui);
     if (prefs.read || prefs.likes || prefs.bookmarks || prefs.filter || prefs.notes || prefs.members || prefs.search) drawRows(prefs,records,ui);
     if (prefs.read || prefs.likes || prefs.bookmarks || prefs.media || prefs.search || prefs.notes || prefs.members) article(prefs,records,ui);
   }
