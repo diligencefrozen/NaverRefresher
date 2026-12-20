@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NaverRefresher",
   "short_name": "NaverRefresher",
-  "version": "1.1216.2026",
+  "version": "1.1220.2026",
   "description": "네이버의 불필요한 요소를 차단하고, 검색엔진을 개선합니다.",
   "minimum_chrome_version": "121",
   "permissions": [
@@ -30,6 +30,12 @@
     "128": "icons/128.png"
   },
   "content_scripts": [
+    {
+      "matches": ["https://*.naver.com/*", "https://naver.com/*"],
+      "js": ["src/custom-css.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
     {
       "matches": [
         "https://www.naver.com/*",

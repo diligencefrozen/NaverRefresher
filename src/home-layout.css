@@ -15,7 +15,6 @@ html[data-nr-home-layout] [data-nr-layout-role]:not([data-nr-layout-role="search
   max-width: none !important;
 }
 html[data-nr-home-layout] [data-nr-layout-role="search"] {z-index: 30 !important; overflow: visible !important;}
-html[data-nr-home-layout] [data-nr-layout-role="account"] {z-index: 40 !important; overflow: visible !important;}
 html[data-nr-home-layout] [data-nr-layout-role="shortcuts"] {z-index: 10 !important;}
 html[data-nr-home-layout] [data-nr-layout-role="timeboard"] {z-index: 5 !important;}
 html[data-nr-home-layout] [data-nr-layout-reserve] {min-height: var(--nr-layout-reserve, 0px) !important; overflow: visible !important;}
@@ -23,7 +22,7 @@ html[data-nr-home-layout] [data-nr-layout-open] {overflow: visible !important;}
 
 /* Account / top controls are an independent overlay; keep native menu interaction. */
 html[data-nr-home-layout] {scrollbar-gutter: stable; overflow-anchor: none;}
-html[data-nr-home-layout] [data-nr-layout-role="account"] {z-index: 80 !important;}
+html[data-nr-home-layout] [data-nr-layout-role="account"] {z-index: 80 !important; overflow: visible !important;}
 html[data-nr-home-layout] [data-nr-layout-role="notify"],
 html[data-nr-home-layout] [data-nr-layout-role="cart"] {z-index: 90 !important; overflow: visible !important;}
 html[data-nr-home-layout] [data-nr-layout-role="weather"],
@@ -59,6 +58,23 @@ html[data-nr-home-layout] [data-nr-layout-path] {
 }
 html[data-nr-home-layout] [data-nr-layout-path] > :not([data-nr-layout-path]),
 html[data-nr-home-layout] [data-nr-layout-role] {pointer-events: auto !important;}
+
+/* The original header background and premium banner span the account tabs.
+   Their empty space must pass clicks through, even while search has focus. */
+html[data-nr-home-layout] #topSearchWrap[data-nr-layout-path] > :is(#special-logo, #timeboard-ex) {
+  pointer-events: none !important;
+}
+html[data-nr-home-layout] #topSearchWrap > :is(#special-logo, #timeboard-ex)
+  :is(a[href], button, [role="button"], iframe) {
+  pointer-events: auto !important;
+}
+
+/* Keep an open native service panel above the shortcuts. Leave its tab
+   handlers, overflow scrolling and disabled items under NAVER's control. */
+html[data-nr-home-layout] [data-nr-layout-path]:has(#account[data-nr-layout-role="account"] [role="tab"][aria-selected="true"]),
+html[data-nr-home-layout] #account[data-nr-layout-role="account"]:has([role="tab"][aria-selected="true"]) {
+  z-index: 95 !important;
+}
 html[data-nr-home-layout] [data-nr-layout-unstick] {position: relative !important; top: auto !important; bottom: auto !important;}
 html[data-nr-home-layout] [data-nr-layout-role="menu"],
 html[data-nr-home-layout] [data-nr-layout-role="pay"] {z-index:90!important; overflow:visible!important;}
@@ -89,7 +105,10 @@ html[data-nr-home-layout] #search_area[data-nr-layout-role="search"]:focus-withi
   overflow: visible !important;
   z-index: 100 !important;
 }
-html[data-nr-home-layout] [data-nr-layout-path]:has(#search_area:focus-within) {
+html[data-nr-home-layout] [data-nr-layout-path]:has(#search_area:focus-within),
+html[data-nr-home-layout] [data-nr-layout-path]:has(
+  :is(#topNotiArea, #topShoppingArea, #topAsideArea, #topPayArea):focus-within
+) {
   overflow: visible !important;
   z-index: 100 !important;
 }
