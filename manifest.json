@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "NaverRefresher",
-  "short_name": "NaverRefresher",
+  "name": "네이버 차단기",
+  "short_name": "네이버 차단기",
   "version": "1.1220.2026",
   "description": "네이버의 불필요한 요소를 차단하고, 검색엔진을 개선합니다.",
   "minimum_chrome_version": "121",
@@ -20,8 +20,8 @@
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_popup": "src/popup.html",
-    "default_title": "NaverRefresher"
+    "default_popup": "src/tools.html#popup",
+    "default_title": "네이버 차단기"
   },
   "options_page": "src/tools.html",
   "icons": {

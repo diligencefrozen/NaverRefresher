@@ -1,4 +1,4 @@
-# Codex 작업 지침 — NaverRefresher
+# Codex 작업 지침 — 네이버 차단기
 
 이 저장소를 수정할 때 다음 규칙을 최우선으로 지킨다.
 
@@ -39,8 +39,8 @@
 | `src/custom-css.js` | 네이버 공통 및 서비스별 사용자 CSS 적용·해제 요청 |
 | `src/home-layout.js`, `src/home-layout.css` | 메인 원본 요소 배치·복원 |
 | `src/ad-policy.js`, `src/ad-policy.css` | 프레임 분류·전파, 보호, 배치 후보와 선택 숨김 |
-| `src/popup.html`, `src/popup.js`, `src/popup.css` | 한국어 팝업, 토글과 메인·검색·카페·뉴스·공통 CSS 편집 |
-| `src/tools.html`, `src/tools.js`, `src/tools.css` | 서비스별 설정과 보관함 관리 화면 |
+| `src/popup.js` | 두 화면의 빠른 설정, Google 동의와 메인·검색·카페·뉴스·공통 CSS 편집 |
+| `src/tools.html`, `src/tools.js`, `src/tools.css` | 팝업(#popup)과 큰 설정 화면의 공통 메뉴, 설정 검색, 서비스별 저장 및 보관함 관리 |
 | `src/toolkit.js`, `src/service-tools.css` | 선택형 도구의 설정 조회, DOM 관찰·복원, 공통 표시 규칙 |
 | `src/cafe-tools.js`, `src/news-tools.js` | 카페 표시·필터·보관과 뉴스 제목 필터·댓글 영역 숨김 |
 | `src/blog-tools.js`, `src/place-tools.js` | 블로그 작성 통계와 장소 정보 복사·보관 |

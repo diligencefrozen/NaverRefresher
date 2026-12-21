@@ -50,8 +50,8 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
         try{
           const result=await chrome.runtime.sendMessage({type:'css',old:applied?newsCss:'',css:next?newsCss:''});
           if(result?.ok)applied=next;
-          else console.warn('[NaverRefresher] News CSS:',result?.error);
-        }catch(e){console.warn('[NaverRefresher] News CSS:',e);}
+          else console.warn('[네이버 차단기] News CSS:',result?.error);
+        }catch(e){console.warn('[네이버 차단기] News CSS:',e);}
       });
     }
     chrome.storage.onChanged.addListener((changes,area)=>{

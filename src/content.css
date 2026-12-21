@@ -188,7 +188,7 @@ html.nf-native-search-guard #search_area:focus-within .search_group {
 html.nf-native-search-guard #search_area:focus-within,
 html.nf-native-search-guard .search_area:focus-within { z-index: 101 !important; }
 
-/* Existing NaverRefresher cleanup switches; keep the search, shortcuts and ad slot intact. */
+/* Existing 네이버 차단기 cleanup switches; keep the search, shortcuts and ad slot intact. */
 html[data-nr-home][data-ng-news] :is(#newsstand, #newsstand_area),
 html[data-nr-home][data-ng-shopping] :is(#shopping, #shopping_area),
 html[data-nr-home][data-ng-feed] :is(#feed, #feed_area),
