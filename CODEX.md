@@ -1,4 +1,4 @@
-# Codex 작업 지침 — Naver Focus
+# Codex 작업 지침 — 네이버 차단기
 
 이 저장소를 수정할 때 다음 규칙을 최우선으로 지킨다.
 
@@ -15,50 +15,43 @@
 - 요청 범위 밖 기능을 임의로 추가하지 않는다.
 - 기존 동작을 가능한 한 보존하고 필요한 모듈만 수정한다.
 - npm, 번들러, 프레임워크 의존성을 임의로 추가하지 않는다.
-- 사용자가 요청하지 않는 한 네이버 원본 DOM 노드를 다른 컨테이너로 이동시키지 않는다.
+- 네이버 원본 DOM을 다른 컨테이너로 이동하거나 복제·삭제하지 않는다. 폼, 로그인, 메뉴, 광고 iframe의 연결과 이벤트를 보존한다.
 
 ## 설계 원칙
 
-1. Manifest V3, 빌드 없는 vanilla JavaScript 구조를 유지한다.
-2. 뉴스 심층 분석은 화면 근처 기사만 수행한다.
-3. 본문 요청은 큐와 캐시를 사용해 네이버에 불필요한 요청을 만들지 않는다.
-4. 댓글 사용자 차단은 마스킹 닉네임보다 구조적으로 더 안정적인 식별값을 우선한다.
-5. 네이버 CSS-module의 빌드 해시 전체값을 영구 selector로 저장하지 않는다.
-6. `data-*`, `aria-*`, 안정적인 CSS-module prefix를 우선 사용한다.
-7. 확장이 만든 DOM에는 `data-nf-owned`를 붙여 요소 선택/분석 대상에서 제외한다.
-8. 미니멀 홈은 네이버 원본 UI를 재배치하는 대신 별도 shell을 렌더링한다.
-9. 설정은 `chrome.storage.local`을 기본으로 한다.
-10. 개인정보나 사용자의 필터 설정을 외부 서버로 보내지 않는다.
+- Manifest V3, 빌드 없는 vanilla JavaScript와 현재 폴더 구조를 유지한다. 외부 라이브러리·백엔드를 추가하지 않는다. 버전과 배포는 별도 승인 없이 변경하지 않는다.
+- CSS-module의 전체 빌드 해시를 고정하지 않는다. 안정적인 prefix와 `data-*`, `aria-*`를 우선한다. 확장이 만든 패널은 `data-nf-owned`로 표시한다. 원본에 추가한 속성과 CSS 변수는 소유한 것만 정리한다.
+- `chrome.storage.local`의 기존 키와 사용자 값, 사용자 CSS를 보존한다. 일괄 초기화하지 않는다. Google 전송은 사용자 동의와 사용 설정을 모두 확인한다. 검색어·계정 정보·광고 식별정보·사용자 CSS·필터 설정을 로그, 원격 분석이나 개발자 서버에 보내지 않는다.
+- 정상적인 원본 화면을 우선한다. Google 실패 시 원본을 표시하고 자동 재시도하지 않는다. CAPTCHA를 우회하지 않는다. 미확인 광고와 타임보드를 보호하고 광고 요청, 노출·클릭 집계 및 iframe src를 조작하지 않는다.
+- 한국어 팝업, 접근성, 통합 정리와 독립 Google·CSS 설정을 유지한다. 메인의 지정 광고·우측 쇼핑 추천·웨일 설치 안내와 뉴스 방송뉴스 카드 숨김을 유지한다. 그 외 뉴스·카페 정리 선택자는 별도 요청 없이 바꾸지 않는다.
+- 작은 단위로 변경하고 원인, 영향, 복원 방법을 기록한다. 코드에 맞춰 README, PRIVACY, ARCHITECTURE 및 이 지침을 갱신한다. 버전 표시는 manifest를 기준으로 한다.
+- 서비스별 도구는 각 기능의 기본값을 OFF로 유지하고 통합 정리와 분리한다. 카페 접근 제한을 우회하지 않는다. 원고·댓글 본문이나 세션이 포함된 주소를 기록하지 않는다. 보관함의 삭제와 비활성화 시 원본 복원 경로를 유지한다.
 
-## 주요 모듈
+## 파일 지도
 
-- `src/background.js`: 네이버 기사 HTML fetch, Chrome context menu
-- `src/news/news-filter.js`: 뉴스 목록/본문 필터, article guard, 캐시/큐
-- `src/comments/comment-blocker.js`: 댓글 사용자 식별과 우클릭 차단
-- `src/cleaner/area-picker.js`: 사용자 선택 영역 숨김, stable selector 생성
-- `src/home/focus-home.js`: 검색 중심의 미니멀 네이버 홈
-- `src/ui/popup/*`: 빠른 토글/키워드 추가/영역 선택
-- `src/ui/options/*`: 전체 설정 및 관리
-- `src/core/dom-bus.js`: DOM 추가 감지 fan-out
-- `src/core/storage.js`: 저장 스키마와 변경 함수
+| 경로 | 책임 |
+| --- | --- |
+| `manifest.json` | MV3 등록, 권한, 버전과 Chrome 최소 버전 |
+| `src/settings.js` | 기본값, 통합 정리 키, Google 동의 판정 |
+| `src/background.js` | 검색 작업과 임시 탭 관리, CSS 주입·제거 |
+| `src/google-reader.js` | Google 검색 문서의 결과·접근 제한·다음 링크 확인 |
+| `src/content.js`, `src/content.css` | 검색 패널과 원본 복원, 페이지별 정리 |
+| `src/custom-css.js` | 네이버 공통 및 서비스별 사용자 CSS 적용·해제 요청 |
+| `src/home-layout.js`, `src/home-layout.css` | 메인 원본 요소 배치·복원 |
+| `src/ad-policy.js`, `src/ad-policy.css` | 프레임 분류·전파, 보호, 배치 후보와 선택 숨김 |
+| `src/popup.js` | 두 화면의 빠른 설정, Google 동의와 메인·검색·카페·뉴스·공통 CSS 편집 |
+| `src/tools.html`, `src/tools.js`, `src/tools.css` | 팝업(#popup)과 큰 설정 화면의 공통 메뉴, 설정 검색, 서비스별 저장 및 보관함 관리 |
+| `src/toolkit.js`, `src/service-tools.css` | 선택형 도구의 설정 조회, DOM 관찰·복원, 공통 표시 규칙 |
+| `src/cafe-tools.js`, `src/news-tools.js` | 카페 표시·필터·보관과 뉴스 제목 필터·댓글 영역 숨김 |
+| `src/blog-tools.js`, `src/place-tools.js` | 블로그 작성 통계와 장소 정보 복사·보관 |
+| `src/library.js` | 서비스 워커에서 발신자와 저장 항목을 확인하고 보관함 변경을 순차 처리 |
 
-## 댓글 식별 우선순위
+## 완료 보고
 
-현재 초기 구현은 다음 순서로 사용 가능한 값을 고른다.
+[수동 확인 절차](ARCHITECTURE.md#chrome-수동-회귀-확인)를 참고한다. 실제 확인한 결과와 미검증을 구분하고 측정하지 않은 수치를 적지 않는다. 다음 항목만 간단히 보고한다.
 
-1. `profileUserId`
-2. `targetMark`
-3. `idNo`
-4. `userName` (fallback)
-
-실제 네이버 동작을 관찰하며 식별자의 페이지/기사 간 안정성이 확인되면 우선순위를 조정한다. 확인되지 않은 값을 전역 고유 ID라고 단정하지 않는다.
-
-## 완료 보고 형식
-
-수정 후에는 다음만 간단히 보고한다.
-
-- 수정한 파일
-- 바뀐 동작
-- 남은 제한사항
-
-테스트를 만들거나 실행하지 않았다는 점을 명시한다.
+- 수정한 파일과 목적
+- 항목별 해결한 버그, 사용자가 느끼는 변화, 개인정보 기본값과 동의 정책
+- 설정·디자인·원본 DOM·타임보드 보존 및 범위 밖 변경 여부
+- 수동 확인 결과와 재현 절차, 자동 테스트 파일을 만들거나 실행하지 않았다는 사실
+- 남은 위험과 미해결 사항, 되돌릴 변경 단위

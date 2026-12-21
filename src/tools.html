@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>네이버 차단기 설정</title>
+  <link rel="icon" href="../icons/32.png">
+  <link rel="stylesheet" href="tools.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="../icons/48.png" width="36" height="36" alt="">
+      <h1>네이버 차단기</h1>
+      <span id="version"></span>
+    </div>
+    <div class="finder">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" id="find" aria-label="설정 검색" placeholder="설정 검색" autocomplete="off" aria-controls="matches">
+      <div id="matches" hidden></div>
+    </div>
+    <a id="expand" href="tools.html" target="_blank" rel="noopener" title="이 설정을 새 탭에서 열기">새 탭에서 열기
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 19 5M7 5h12v12"/></svg>
+    </a>
+  </header>
+  <main>
+    <nav aria-label="설정 메뉴">
+      <a href="#quick"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 18h9m4 0h5"/><circle cx="10" cy="6" r="2.5"/><circle cx="14" cy="18" r="2.5"/></svg>빠른 설정</a>
+      <a href="#cafe"><svg viewBox="0 0 24 24"><path d="M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1h2a3 3 0 0 1 0 6h-2M7 3v2m5-2v2"/></svg>카페</a>
+      <a href="#news"><svg viewBox="0 0 24 24"><path d="M4 20h15a2 2 0 0 0 2-2V4H7v14a2 2 0 0 1-4 0V9M11 8h6m-6 4h6m-6 4h3"/></svg>뉴스</a>
+      <a href="#blog"><svg viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4M12 21h9"/></svg>블로그</a>
+      <a href="#place"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>지도</a>
+      <a href="#library"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></svg>보관함</a>
+      <a href="#styles"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg><span><span class="wide">사용자 </span>CSS</span></a>
+    </nav>
+
+    <div id="pages">
+      <section id="quick">
+        <h2>빠른 설정</h2>
+        <label class="overview">
+          <svg class="shield" viewBox="0 0 56 60" aria-hidden="true">
+            <path fill="currentColor" d="M28 2Q40 9 52 10v18q0 19-24 30Q4 47 4 28V10Q16 9 28 2Z"/>
+            <path fill="#fff" fill-opacity=".12" d="M28 2v56Q4 47 4 28V10Q16 9 28 2Z"/>
+            <path stroke="white" stroke-width="4" d="m17 29 7 7 15-16"/>
+          </svg>
+          <strong id="cleanTitle">화면 정리</strong>
+          <input type="checkbox" id="clean" role="switch" aria-label="화면 정리" disabled>
+        </label>
+        <div class="card">
+          <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>구글 검색<input type="checkbox" id="google" aria-describedby="googleHint" disabled></label>
+          <p id="googleHint">켜면 네이버 검색어를 Google에 보내는 데 동의합니다. 일반 탭에서 쿠키를 사용하며, 로그인한 경우 Google 계정에 검색 기록이 남을 수 있습니다. 언제든 끌 수 있습니다.</p>
+        </div>
+        <p id="quickStatus" role="status"></p>
+      </section>
+
+      <form id="cafe" data-key="nrCafe" hidden>
+        <h2>카페</h2>
+        <fieldset>
+          <legend>글 목록</legend>
+          <label>읽은 글 흐리게 표시<input type="checkbox" name="read"></label>
+          <label>읽은 글 진하기<select name="opacity"><option value="0.65">65%</option><option value="0.4">40%</option><option value="0.85">85%</option></select></label>
+          <label>좋아요 누른 글 표시<input type="checkbox" name="likes"></label>
+          <label>좋아요 표시 방식<select name="likeStyle"><option value="heart">하트</option><option value="tint">제목 배경색</option></select></label>
+          <label>본문에 보관 버튼 표시<input type="checkbox" name="bookmarks"></label>
+          <p>기능을 켠 뒤 열어 본 글만 기록합니다. 읽은 글과 좋아요 기록은 보관함에서 지울 수 있습니다.</p>
+        </fieldset>
+        <fieldset>
+          <legend>화면과 검색</legend>
+          <label>다크 모드<input type="checkbox" name="dark"></label>
+          <label>PC에서 게시판 메뉴를 오른쪽에 배치<input type="checkbox" name="right"></label>
+          <label>동영상과 클립 모아 보기<input type="checkbox" name="media"></label>
+          <label>글 제목으로 카페 검색하기<input type="checkbox" name="search"></label>
+          <p>목록이나 본문에서 검색 버튼을 누를 때만 글 제목을 네이버에 보냅니다.</p>
+        </fieldset>
+        <fieldset>
+          <legend>글과 댓글 차단</legend>
+          <label>키워드·닉네임·등급 필터<input type="checkbox" name="filter"></label>
+          <label>차단 방식<select name="mode"><option value="blur">흐리게</option><option value="hide">숨기기</option></select></label>
+          <p>한 줄에 하나씩 입력하세요. 조건이 하나라도 맞으면 차단합니다. 닉네임과 등급은 전체 이름이 일치해야 합니다. 같은 닉네임을 쓰는 다른 회원도 차단됩니다.</p>
+          <label>제목이나 댓글에 포함된 단어<textarea name="keywords" rows="3"></textarea></label>
+          <label>닉네임<textarea name="authors" rows="2"></textarea></label>
+          <label>등급 이름<textarea name="grades" rows="2"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>회원과 메모</legend>
+          <label>닉네임 옆에 회원 카드와 숨기기 버튼 표시<input type="checkbox" name="members"></label>
+          <p>이 카페에서만 숨깁니다. 다시 보려면 보관함에서 숨김을 해제하세요.</p>
+          <label>목록과 댓글에 닉네임 메모 표시<input type="checkbox" name="notes"></label>
+          <label>회원별 메모<textarea name="labels" rows="3" placeholder="닉네임 | 메모 (한 줄에 한 명씩)"></textarea></label>
+          <p>메모가 카페 화면에 보입니다. 민감한 정보는 적지 마세요.</p>
+          <label>필터·회원 카드·메모를 쓸 카페<input type="text" name="scope" maxlength="80" placeholder="카페 번호 또는 주소 별명 (비워 두면 모든 카페)"></label>
+        </fieldset>
+      </form>
+
+      <form id="news" data-key="nrNews" hidden>
+        <h2>뉴스</h2>
+        <fieldset>
+          <legend>기사 제목</legend>
+          <label>키워드 필터<input type="checkbox" name="filter"></label>
+          <p>한 줄에 한 단어씩 입력하세요. 두 목록에 모두 해당하는 기사는 제외합니다.</p>
+          <label>제외할 단어<textarea name="exclude" rows="4"></textarea></label>
+          <label>제외 방식<select name="mode"><option value="blur">흐리게</option><option value="hide">숨기기</option></select></label>
+          <p>흐린 기사에 마우스를 올리거나 Tab 키로 이동하면 제목이 보입니다.</p>
+          <label>강조할 단어<textarea name="include" rows="4"></textarea></label>
+          <label>강조한 기사만 보기<input type="checkbox" name="only"></label>
+        </fieldset>
+        <fieldset><legend>기사 본문</legend>
+          <label>댓글 숨기기<input type="checkbox" name="comments"></label>
+        </fieldset>
+      </form>
+
+      <form id="blog" data-key="nrBlog" hidden>
+        <h2>블로그</h2>
+        <fieldset><legend>글쓰기</legend>
+          <label>글자 수 실시간 표시<input type="checkbox" name="counter"></label>
+          <p>글자 수는 공백 포함과 제외로 나눠 보여 줍니다. 사진, 동영상, 장소도 함께 세며 글 내용은 저장하지 않습니다.</p>
+          <label>사용 횟수를 확인할 단어<textarea name="keywords" rows="5" placeholder="한 줄에 하나씩, 최대 10개"></textarea></label>
+        </fieldset>
+      </form>
+
+      <form id="place" data-key="nrPlace" hidden>
+        <h2>지도</h2>
+        <fieldset><legend>장소 정보</legend>
+          <label>복사와 보관 버튼 표시<input type="checkbox" name="panel"></label>
+          <p>지도에서 장소 이름, 주소, 전화번호, 영업시간, 메뉴를 복사하거나 보관함에 저장할 수 있습니다.</p>
+        </fieldset>
+      </form>
+
+      <section id="library" hidden>
+        <h2>보관함</h2>
+        <p>같은 Chrome 프로필을 쓰면 네이버 계정을 바꿔도 보관함은 그대로입니다.</p>
+        <div class="card"><h3>카페 글 <small id="bookCount"></small></h3><div id="books"></div></div>
+        <div class="card"><h3>장소 <small id="placeCount"></small></h3><div id="places"></div></div>
+        <div class="card"><h3>숨긴 닉네임 <small id="muteCount"></small></h3><div id="muted"></div></div>
+        <div class="card">
+          <h3>카페 활동 기록</h3>
+          <div id="history"></div>
+          <p>기능을 꺼도 기록은 남습니다. 여기서 기록을 지워도 네이버에서 누른 좋아요는 취소되지 않습니다.</p>
+        </div>
+      </section>
+
+      <section id="styles" hidden>
+        <h2>사용자 CSS</h2>
+        <div class="card">
+          <label>사용자 CSS 적용<input id="customEnabled" type="checkbox" disabled></label>
+          <p>꺼도 저장한 코드는 남습니다.</p>
+        </div>
+        <div class="card">
+          <h3>CSS 편집</h3>
+          <div class="tabs" role="group" aria-label="CSS 적용 범위">
+            <button data-key="customCss" aria-pressed="true">메인</button>
+            <button data-key="customSearchCss" aria-pressed="false">검색</button>
+            <button data-key="customCafeCss" aria-pressed="false">카페</button>
+            <button data-key="customNewsCss" aria-pressed="false">뉴스</button>
+            <button data-key="customCommonCss" aria-pressed="false">공통</button>
+          </div>
+          <textarea id="css" aria-label="메인 CSS 코드" spellcheck="false" maxlength="100000" placeholder="/* CSS 코드 입력 */" disabled></textarea>
+          <p>공통 CSS는 모든 네이버 페이지에 먼저 적용됩니다. 코드에 외부 주소가 있으면 브라우저가 해당 사이트에 접속할 수 있습니다.</p>
+          <div class="actions"><button id="clear" disabled>삭제</button><button class="primary" id="apply" disabled>저장 및 적용</button></div>
+        </div>
+      </section>
+      <footer>
+        <span role="status" id="status"></span>
+        <button class="primary" id="save" type="submit" disabled hidden>설정 저장</button>
+      </footer>
+    </div>
+  </main>
+  <script src="settings.js"></script>
+  <script src="tools.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

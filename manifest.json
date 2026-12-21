@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "NaverRefresher",
-  "short_name": "NaverRefresher",
-  "version": "1.1216.2026",
+  "name": "네이버 차단기",
+  "short_name": "네이버 차단기",
+  "version": "1.1220.2026",
   "description": "네이버의 불필요한 요소를 차단하고, 검색엔진을 개선합니다.",
   "minimum_chrome_version": "121",
   "permissions": [
@@ -20,9 +20,10 @@
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_popup": "src/popup.html",
-    "default_title": "NaverRefresher"
+    "default_popup": "src/tools.html#popup",
+    "default_title": "네이버 차단기"
   },
+  "options_page": "src/tools.html",
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",
@@ -30,6 +31,35 @@
     "128": "icons/128.png"
   },
   "content_scripts": [
+    {
+      "matches": ["https://*.cafe.naver.com/*"],
+      "js": ["src/toolkit.js", "src/cafe-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://*.news.naver.com/*", "https://media.naver.com/*"],
+      "js": ["src/toolkit.js", "src/news-tools.js"],
+      "css": ["src/service-tools.css"]
+    },
+    {
+      "matches": ["https://*.blog.naver.com/*"],
+      "js": ["src/toolkit.js", "src/blog-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://map.naver.com/*", "https://*.place.naver.com/*", "https://pt.map.naver.com/end-train/ends/pc/*"],
+      "js": ["src/toolkit.js", "src/place-tools.js"],
+      "css": ["src/service-tools.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://*.naver.com/*", "https://naver.com/*"],
+      "js": ["src/custom-css.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
     {
       "matches": [
         "https://www.naver.com/*",

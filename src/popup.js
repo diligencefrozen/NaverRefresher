@@ -1,18 +1,120 @@
-(async()=>{
- const $=id=>document.getElementById(id);
- const controls=['google','clean','customEnabled','save','clear'];
- let state={...DEFAULTS}, field='customCss', drafts={customCss:'',customSearchCss:''}, busy=false;
- function status(t){$('status').textContent=t;}
- function render(){ $('google').checked=!!state.google; $('customEnabled').checked=!!state.customEnabled; const count=CLEAN_KEYS.filter(k=>state[k]).length; $('clean').checked=count===CLEAN_KEYS.length; $('clean').indeterminate=count>0&&count<CLEAN_KEYS.length; $('cleanHint').textContent=$('clean').indeterminate?'일부 설정만 적용 중':'화면을 간결하게 정리'; }
- async function run(action){if(busy)return;busy=true;controls.forEach(id=>$(id).disabled=true);try{await action();}catch(e){status('설정을 처리하지 못했습니다. 다시 시도해 주세요.');console.warn('[NaverRefresher]',e);}finally{render();controls.forEach(id=>$(id).disabled=false);busy=false;}}
- async function update(patch){await chrome.storage.local.set(patch);Object.assign(state,patch);render();}
- try{state=await chrome.storage.local.get(DEFAULTS);}catch(e){status('설정을 불러오지 못했습니다. 팝업을 다시 열어 주세요.');controls.forEach(id=>$(id).disabled=true);return;}
- drafts={customCss:state.customCss,customSearchCss:state.customSearchCss};$('css').value=drafts[field]||'';render();
- for(const key of ['google','customEnabled'])$(key).addEventListener('change',()=>{const value=$(key).checked;run(async()=>{await update({[key]:value});status('설정을 저장했습니다.');});});
- $('clean').addEventListener('change',()=>{const value=!CLEAN_KEYS.every(k=>state[k]);run(async()=>{await update(Object.fromEntries(CLEAN_KEYS.map(k=>[k,value])));status('설정을 저장했습니다.');});});
- function select(key){drafts[field]=$('css').value;field=key;$('css').value=drafts[field]||'';$('homeTab').setAttribute('aria-pressed',String(field==='customCss'));$('searchTab').setAttribute('aria-pressed',String(field==='customSearchCss'));status('');}
- $('homeTab').onclick=()=>select('customCss');$('searchTab').onclick=()=>select('customSearchCss');
- $('save').onclick=()=>{const key=field,value=$('css').value;run(async()=>{await update({[key]:value,customEnabled:true});drafts[key]=value;status('CSS를 저장하고 적용했습니다.');});};
- $('clear').onclick=()=>{const key=field;run(async()=>{await update({[key]:''});drafts[key]='';if(field===key)$('css').value='';status('선택한 페이지의 CSS를 삭제했습니다.');});};
- chrome.storage.onChanged.addListener((changes,area)=>{if(area!=='local')return;for(const key of Object.keys(DEFAULTS))if(key in changes)state[key]=changes[key].newValue??DEFAULTS[key];render();});
+// Immediate preferences shared by the popup and the full settings page.
+(() => {
+  const byId = id => document.getElementById(id);
+  const master = byId('clean');
+  const google = byId('google');
+  const custom = byId('customEnabled');
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  const editor = byId('css');
+  const controls = [master, google, custom, byId('apply'), byId('clear'), editor];
+  const drafts = new Map();
+  const state = {};
+  let active = tabs[0];
+  let ready = false;
+
+  function status(text) {
+    byId(byId('quick').hidden ? 'status' : 'quickStatus').textContent = text;
+  }
+
+  function refresh() {
+    // A legacy selection remains active until the user changes the switch.
+    master.checked = CLEAN_KEYS.some(key => state[key]);
+    byId('cleanTitle').textContent = master.checked ? '청소중...' : '청소를 준비중...';
+    google.checked = googleEnabled(state);
+    custom.checked = !!state.customEnabled;
+  }
+
+  function markDraft() {
+    const key = active.dataset.key;
+    if (editor.value === state[key]) drafts.delete(key);
+    else drafts.set(key, editor.value);
+    for (const tab of tabs) tab.classList.toggle('dirty', drafts.has(tab.dataset.key));
+    document.querySelector('nav a[href="#styles"]').classList.toggle('dirty', drafts.size > 0);
+  }
+
+  function openTab(tab) {
+    active = tab;
+    for (const button of tabs) button.setAttribute('aria-pressed', String(button === tab));
+    const key = tab.dataset.key;
+    editor.value = drafts.get(key) ?? state[key] ?? '';
+    editor.setAttribute('aria-label', tab.textContent + ' CSS 코드');
+  }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    for (const key of Object.keys(DEFAULTS)) {
+      if (key in changes) state[key] = changes[key].newValue ?? DEFAULTS[key];
+    }
+    if (!ready) return;
+    refresh();
+    const key = active.dataset.key;
+    if (key in changes && !drafts.has(key)) openTab(active);
+  });
+
+  async function save(patch, message = '') {
+    const focused = document.activeElement;
+    controls.forEach(control => control.disabled = true);
+    const page = byId('quick').hidden ? byId('styles') : byId('quick');
+    try {
+      await chrome.storage.local.set(patch);
+      Object.assign(state, patch);
+      if (!page.hidden) status(message || (page === byId('styles') ? '저장했습니다.' : ''));
+      return true;
+    } catch {
+      status('저장하지 못했습니다. 다시 시도해 주세요.');
+      return false;
+    } finally {
+      refresh();
+      controls.forEach(control => control.disabled = false);
+      if (!page.hidden && document.activeElement === document.body && controls.includes(focused)) {
+        focused.focus({preventScroll: true});
+      }
+    }
+  }
+
+  master.addEventListener('change', () => {
+    save(Object.fromEntries(CLEAN_KEYS.map(key => [key, master.checked])));
+  });
+  google.addEventListener('change', () => {
+    const on = google.checked;
+    refresh(); // Show consent only after the write succeeds.
+    save(on ? {google: true, googleConsent: true} : {google: false});
+  });
+  custom.addEventListener('change', () => save({customEnabled: custom.checked}));
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      openTab(tab);
+      status(drafts.has(tab.dataset.key) ? '저장 안 됨' : '');
+    });
+  }
+  editor.addEventListener('input', () => {
+    markDraft();
+    status(drafts.has(active.dataset.key) ? '저장 안 됨' : '');
+  });
+  async function writeStyle(clear) {
+    const tab = active;
+    const key = tab.dataset.key;
+    if (clear && !confirm(tab.textContent + ' CSS를 삭제할까요? 저장하지 않은 코드도 사라집니다.')) return;
+    const patch = clear ? {[key]: ''} : {[key]: editor.value, customEnabled: true};
+    const message = clear ? ' CSS를 삭제했습니다.' : ' CSS를 적용했습니다.';
+    if (await save(patch, tab.textContent + message)) {
+      drafts.delete(key);
+      openTab(active);
+      markDraft();
+    }
+  }
+  byId('apply').onclick = () => writeStyle(false);
+  byId('clear').onclick = () => writeStyle(true);
+
+  chrome.storage.local.get(DEFAULTS).then(saved => {
+    // Changes observed during the initial read take precedence.
+    Object.assign(state, {...saved, ...state});
+    ready = true;
+    refresh();
+    openTab(active);
+    controls.forEach(control => control.disabled = false);
+  }).catch(() => {
+    status('설정을 불러오지 못했습니다. 설정 화면을 다시 열어 주세요.');
+  });
 })();

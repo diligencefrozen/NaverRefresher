@@ -188,12 +188,12 @@ html.nf-native-search-guard #search_area:focus-within .search_group {
 html.nf-native-search-guard #search_area:focus-within,
 html.nf-native-search-guard .search_area:focus-within { z-index: 101 !important; }
 
-/* Existing NaverRefresher cleanup switches; keep the search, shortcuts and ad slot intact. */
+/* Existing 네이버 차단기 cleanup switches; keep the search, shortcuts and ad slot intact. */
 html[data-nr-home][data-ng-news] :is(#newsstand, #newsstand_area),
 html[data-nr-home][data-ng-shopping] :is(#shopping, #shopping_area),
 html[data-nr-home][data-ng-feed] :is(#feed, #feed_area),
 html[data-nr-home][data-ng-widget] :is(#widgetboard, #widgetboard_area) { display:none !important; }
-html[data-ng-replace] #main_pack > :not(#ng-results) { display:none !important; }
+html[data-ng-replace] #main_pack:has(> #ng-results[data-nf-owned] .ng-item) > :not(#ng-results) { display:none !important; }
 /* Search results only — never restyle the home or popup. */
 #ng-results { --ng-ink:#202124; --ng-muted:#5f6368; --ng-border:#e5e7eb; --ng-surface:#fff; --ng-blue:#174ea6; box-sizing:border-box; color:var(--ng-ink); background:var(--ng-surface); padding:20px 0 48px; text-align:left; font:15px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif; }
 #ng-results *,#ng-results *::before,#ng-results *::after {box-sizing:border-box;}
@@ -235,7 +235,8 @@ html[data-ng-cafe-home] .aside_feed:has(> .feed_popular):not(:has(> :not(.feed_p
 }
 
 
-/* Hide the news subscription panel even if background CSS delivery fails. */
+/* Keep the news cleanup active even if background CSS delivery fails. */
+html[data-ng-news-aside-hide] div.comp_news_broadcast,
 html[data-ng-news-aside-hide] div.news_common_aside,
 html[data-ng-news-aside-hide] div.main_aside_inner._MAIN_ASIDE_INNER,
 html[data-ng-news-aside-hide] iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
