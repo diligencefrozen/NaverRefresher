@@ -3,26 +3,57 @@
   document.documentElement.classList.toggle('compact',compact);
   const $=id=>document.getElementById(id);
   const links=[...document.querySelectorAll('nav a')];
-  // Match keyboard order to the bottom navigation in the popup.
-  if (compact) document.querySelector('main').append(document.querySelector('nav'));
   const pages=[...document.querySelectorAll('#pages > :is(section,form)')];
-  $('version').textContent='v'+chrome.runtime.getManifest().version;
+  const installed=chrome.runtime.getManifest().version;
+  $('version').textContent='설치 v'+installed;
+  async function checkRelease(force) {
+    const button=$('checkRelease'), state=$('releaseState');
+    button.disabled=true;
+    state.textContent='확인 중';
+    state.dataset.state='checking';
+    const result=await chrome.runtime.sendMessage({type:'checkRelease',force}).catch(()=>null);
+    const newer=result?.comparison===1;
+    const failed=!result?.latest;
+    state.textContent=failed ? '확인 실패' : newer ? '구버전' :
+      result.comparison===0 ? '최신 버전' : '설치 버전이 더 높음';
+    state.dataset.state=failed ? 'failed' : newer ? 'old' : 'current';
+    $('version').textContent='설치 v'+installed+
+      (failed || result.comparison===0 ? '' : ' · 최신 v'+result.latest);
+    $('version').title=result?.checkedAt ? '마지막 확인 '+new Date(result.checkedAt).toLocaleString('ko-KR') : '';
+    $('oldVersion').hidden=!newer;
+    $('releaseLink').hidden=!newer && !failed;
+    $('releaseLink').textContent=failed ? 'GitHub ↗' : '업데이트 ↗';
+    button.disabled=false;
+  }
+  $('checkRelease').onclick=()=>checkRelease(true);
+  checkRelease(false);
   const forms=[...document.forms];
   const collections=['nrBooks','nrPlaces','nrRead','nrLikes','nrMuted'];
   const status=value=>{ $('status').textContent=value; };
   const controls=form=>[...form.querySelectorAll('input,textarea,select')];
+  const seconds=$('refreshSeconds'), slider=$('refreshRange');
+  slider.addEventListener('input',()=>{ seconds.value=slider.value; });
+  seconds.addEventListener('input',()=>{
+    if (seconds.validity.valid) slider.value=seconds.value;
+  });
   const edits=new Set();
   const pending={};
   function sync(form,prefs={}) {
     for (const input of controls(form)) {
-      if (edits.has(input)) continue;
+      if (input===slider || edits.has(input)) continue;
       const value=prefs[input.name];
       if (input.type==='checkbox') input.checked=value===true;
+      else if (input===seconds) {
+        seconds.value=value ?? seconds.defaultValue;
+        if (!seconds.validity.valid) seconds.value=seconds.defaultValue;
+        slider.value=seconds.value;
+      }
       else if (typeof value==='string') input.value=value;
       else if (input.tagName==='SELECT') input.selectedIndex=0;
       else input.value='';
       input.disabled=false;
     }
+    if (form===seconds.form) slider.disabled=false;
   }
   let ready=false, busy=false;
   function markDraft(form) {
@@ -72,8 +103,9 @@
   for (const page of pages) {
     const title=page.querySelector('h2').textContent;
     index.push({page,title});
-    for (const label of page.querySelectorAll('label, legend, h3')) {
-      const name=label.querySelector('strong')?.textContent ||
+    for (const label of page.querySelectorAll('label, legend, h3, summary')) {
+      if (label.closest('#reviewBackup')) continue;
+      const name=label.querySelector('strong,.stats-title')?.textContent.trim() ||
         [...label.childNodes].find(node=>node.nodeType===Node.TEXT_NODE && node.textContent.trim())?.textContent.trim();
       if (name) index.push({page,title:title+' · '+name,control:label.control || label});
     }
@@ -94,6 +126,8 @@
         results.hidden=true;
         navigate('#'+item.page.id);
         const target=item.control || item.page.querySelector('h2');
+        const details=target.closest('details');
+        if (details) details.open=true;
         if (target.tabIndex<0) target.tabIndex=-1;
         target.focus({preventScroll:true});
         target.scrollIntoView({block:'center'});
@@ -139,7 +173,8 @@
       // Preserve edits saved from the other view while this one was open.
       const next=(await chrome.storage.local.get(key))[key] || {};
       for (const input of fields) {
-        next[input.name]=input.type==='checkbox' ? input.checked : input.value.trim();
+        next[input.name]=input.type==='checkbox' ? input.checked :
+          input===seconds ? String(seconds.valueAsNumber) : input.value.trim();
       }
       await chrome.storage.local.set({[key]:next});
       for (const input of fields) edits.delete(input);
@@ -237,7 +272,7 @@
   for (const form of forms) {
     form.addEventListener('submit',save);
     form.addEventListener('input',event=>{
-      edits.add(event.target);
+      edits.add(event.target===slider ? seconds : event.target);
       markDraft(form);
       status('저장 안 됨');
     });

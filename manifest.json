@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "네이버 차단기",
   "short_name": "네이버 차단기",
-  "version": "1.1220.2026",
+  "version": "1.1229.2026",
   "description": "네이버의 불필요한 요소를 차단하고, 검색엔진을 개선합니다.",
   "minimum_chrome_version": "121",
   "permissions": [
@@ -32,10 +32,24 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://*.cafe.naver.com/*"],
-      "js": ["src/toolkit.js", "src/cafe-tools.js"],
-      "css": ["src/service-tools.css"],
+      "matches": [
+        "https://www.naver.com/*", "https://naver.com/*", "https://search.naver.com/*",
+        "https://*.cafe.naver.com/*", "https://*.news.naver.com/*", "https://media.naver.com/*", "https://*.chzzk.naver.com/*"
+      ],
+      "js": ["src/block-counter.js"],
+      "run_at": "document_end",
       "all_frames": true
+    },
+    {
+      "matches": ["https://*.cafe.naver.com/*"],
+      "js": ["src/toolkit.js", "src/cafe-tools.js", "src/cafe-preview.js", "src/cafe-board.js"],
+      "css": ["src/service-tools.css", "src/cafe-board.css"],
+      "all_frames": true
+    },
+    {
+      "matches": ["https://*.chzzk.naver.com/*"],
+      "js": ["src/settings.js", "src/chzzk-chat.js", "src/chzzk-view.js", "src/chzzk-tools.js"],
+      "css": ["src/chzzk-tools.css"]
     },
     {
       "matches": ["https://*.news.naver.com/*", "https://media.naver.com/*"],
@@ -56,7 +70,8 @@
     },
     {
       "matches": ["https://*.naver.com/*", "https://naver.com/*"],
-      "js": ["src/custom-css.js"],
+      "js": ["src/dark-mode.js","src/custom-css.js"],
+      "css": ["src/dark-mode.css"],
       "run_at": "document_start",
       "all_frames": true
     },
@@ -88,6 +103,7 @@
       ],
       "js": [
         "src/settings.js",
+        "src/news-rules.js",
         "src/content.js"
       ],
       "run_at": "document_start",

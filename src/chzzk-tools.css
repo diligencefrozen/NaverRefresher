@@ -1,0 +1,85 @@
+.nr-emotes[data-nf-owned] {
+  display:flex;
+  flex-flow:row wrap;
+  align-items:center;
+  width:100%;
+  gap:4px;
+  margin:4px 0 8px;
+  padding:7px;
+  max-height:134px;
+  overflow:auto;
+  box-sizing:border-box;
+  background:rgba(242,247,247,.86);
+  border:1px solid #6e989735;
+  border-radius:15px;
+  backdrop-filter:blur(16px);
+  scrollbar-width:thin;
+}
+html:is(.theme_dark,.dark,[data-nr-dark],[data-theme=dark]) .nr-emotes[data-nf-owned] {
+  background:rgba(37,39,46,.9);
+  border-color:#ffffff1f;
+}
+.nr-emotes[data-nf-owned] button {
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  padding:4px;
+  cursor:pointer;
+}
+.nr-emotes[data-nf-owned] img {width:28px;height:28px;object-fit:contain}
+.nr-emotes[data-nf-owned] button:is(:hover,:focus-visible) {background:#0bb48529}
+.nr-emotes[data-nf-owned] button:focus-visible {outline:2px solid #13bd86}
+@media(prefers-reduced-motion:no-preference) {
+  .nr-emotes[data-nf-owned] button {transition:transform .16s ease,background-color .16s}
+  .nr-emotes[data-nf-owned] button:hover {transform:translateY(-2px)}
+}
+
+.nr-emotes[data-nf-owned]:empty::before {
+  content:"최근 이모티콘 · 이모티콘을 선택하면 여기에 표시됩니다";
+  padding:3px 6px;
+  font-size:12px;
+  opacity:.78;
+}
+button.nr-edge[data-nf-owned] {
+  position:absolute;
+  z-index:5;
+  top:12px;
+  right:12px;
+  padding:7px 12px;
+  border:1px solid #ffffff4a;
+  border-radius:20px;
+  background:#091612bd;
+  color:#d6fff2;
+  backdrop-filter:blur(14px);
+  font:600 12px/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+}
+button.nr-edge[data-nf-owned]:is(:hover,:focus-visible) {background:#08694fde;color:white}
+[data-nr-chat-time]::before {
+  content:attr(data-nr-chat-time);
+  display:inline-block;
+  margin-right:6px;
+  font:500 11px/1.4 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  opacity:.7;
+}
+[data-nr-chat-sized], [data-nr-chat-sized] :is(span,button) {font-size:var(--nr-chat-size)!important}
+[data-nr-chat-staff=host] {background-color:#e2ae2838!important}
+[data-nr-chat-staff=operator] {background-color:#bc77ff3d!important}
+[data-nr-chat-staff=manager] {background-color:#478bf83d!important}
+[data-nr-chat-hit] {background-color:#00d69935!important;box-shadow:inset 3px 0 #00bc89}
+html[data-nr-chzzk~=compact] :is(#aside-chatting,[role=log]) [class*="chatting_message"] {
+  padding-block:1px!important;
+  margin-block:0!important;
+  line-height:1.35!important;
+}
+[data-nr-chat-mute], [data-nr-chzzk-hidden],
+html[data-nr-chzzk~=ranking] #aside-chatting > div:has([class*="_ranking_button_"]):not(:has([role=log],textarea,[contenteditable=true])),
+html[data-nr-chzzk~=badges] [class*="chatting_message"] button[class*="_nickname_"] [class*="_wrapper_"]:has(img,svg),
+html[data-nr-chzzk~=categories] #sidebar [class*="_section_"]:has(a[href^="/category/"]):not(:has(a[href^="/following"],a[href^="/live/"])) {
+  display:none!important;
+  --nr-counted-block:chzzk!important;
+}

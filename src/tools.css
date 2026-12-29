@@ -1,49 +1,74 @@
 :root {
   color-scheme: light dark;
-  --bg: #f5f7f9;
-  --surface: #fff;
-  --tint: #e8f5ed;
-  --wash: #f0f8f3;
-  --ink: #282b2e;
-  --muted: #60666a;
-  --line: #e2e5e7;
-  --field: #f6f7f8;
-  --accent: #247348;
-  --on: #409760;
-  --track: #9197a0;
-  --ring: #1473db;
-  --warn: #c45c00;
-  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
-  letter-spacing: -.015em;
+  --bg: #eff5f9;
+  --mint: #9defd3a6;
+  --sky: #b7dbff9e;
+  --iris: #d6ccff94;
+  --surface: #fcfefe;
+  --glass: #ffffff56;
+  --edge: #ffffff91;
+  --shine: #ffffffdd;
+  --glint: #ffffff62;
+  --shade: #30687819;
+  --shadow: 0 12px 32px -13px #21485e2b, 0 2px 5px #17364309;
+  --tint: #9be9cf85;
+  --tile: #ffffff58;
+  --alert: #944300;
+  --amber: #ffdfa6a6;
+  --ink: #132e34;
+  --muted: #50656e;
+  --line: #27435924;
+  --field: #e8f0f47d;
+  --accent: #00694f;
+  --on: #008765;
+  --track: #73848e;
+  --ring: #1669d6;
+  --warn: #ce6000;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  letter-spacing: -.02em;
   color: var(--ink);
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 65% 66% at 0 0, var(--mint), transparent),
+    radial-gradient(ellipse 57% 65% at 98% 6%, var(--sky), transparent),
+    radial-gradient(ellipse 67% 58% at 74% 105%, var(--iris), transparent), var(--bg);
+  background-attachment: fixed;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12171e;
-    --surface: #1c232c;
-    --tint: #163d33;
-    --wash: #1c322f;
-    --ink: #f2f2f3;
-    --muted: #b0b3bb;
-    --line: #343f4c;
-    --field: #26282d;
-    --accent: #65dbae;
-    --on: #02a06a;
-    --track: #626771;
+:root.dark {
+    color-scheme: dark;
+    --bg: #101923;
+    --mint: #0b594eab;
+    --sky: #1754758c;
+    --iris: #3e377c87;
+    --surface: #202f3a;
+    --glass: #13263273;
+    --edge: #d3f5ff22;
+    --shine: #e8ffff52;
+    --glint: #ccfffa19;
+    --shade: #040c1647;
+    --shadow: 0 12px 30px -14px #060d197a;
+    --tint: #39d8a62e;
+    --tile: #d2f9ff0c;
+    --alert: #ffca83;
+    --amber: #ed871a27;
+    --ink: #f2f8fc;
+    --muted: #b6c7d0;
+    --line: #d2eeff29;
+    --field: #08182469;
+    --accent: #7cedc6;
+    --on: #00a87b;
+    --track: #647682;
     --ring: #7bb8ff;
     --warn: #ffaa62;
-  }
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: auto; max-width: 1072px; padding: 0 36px 50px; font: inherit }
+body { margin: auto; max-width: 1080px; padding: 0 36px 48px; font: inherit }
 h1, h2, h3, p { margin: 0 }
-h1 { font-size: 23px; letter-spacing: -.04em }
-h2 { font-size: 28px; margin-bottom: 20px; letter-spacing: -.045em }
+h1 { font-size: 22px; letter-spacing: -.05em }
+h2 { font-size: 30px; margin-bottom: 20px; letter-spacing: -.05em }
 h3, legend { font-size: 17px; font-weight: 700 }
 p, small, #version { color: var(--muted); font-size: 14px; font-weight: 400 }
-p { margin-top: 8px; word-break: keep-all; overflow-wrap: anywhere }
+p { margin-top: 8px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere }
 a { color: var(--accent); text-underline-offset: 3px }
 svg {
   flex: none;
@@ -57,33 +82,60 @@ svg {
 }
 button, input, select, textarea { color: inherit; font: inherit; letter-spacing: inherit }
 button, select, textarea, input:not([type=checkbox]) {
-  background: var(--surface);
+  background: var(--glass);
   border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 9px 13px;
+  border-radius: 13px;
+  padding: 10px 14px;
 }
 button, select, label:has(input[type=checkbox]) { cursor: pointer }
-button { font-size: 15px; font-weight: 600; flex-shrink: 0 }
+button, nav a, #expand { transition: background-color .18s, color .18s, box-shadow .18s, border-color .18s }
+button { font-size: 15px; font-weight: 600; flex-shrink: 0; border-radius: 24px }
 button:hover, select:hover { border-color: var(--accent) }
-.primary { background: #29784b; color: white; border-color: transparent; padding-inline: 22px }
-.primary:hover { background: #1f613b }
+.primary {
+  background: #00765b linear-gradient(#ffffff0f, transparent);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 12px #00765b26, inset 0 1px #ffffff38;
+  padding-inline: 22px;
+}
+.primary:hover { background-color: #00634d; box-shadow: 0 5px 16px #00765b38 }
 :disabled { opacity: .6; cursor: wait }
-:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
-:is(label, input, select, textarea, button) { scroll-margin-block: 90px }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px }
+:is(label, input, select, textarea, button, h3, legend) { scroll-margin-block: 90px }
 
-header, .brand, nav a, label, footer, .row, .actions {
+header, .brand, nav a, label, footer, .row, .actions, .page-title, .page-title small, .actions button {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-header, footer, .row { justify-content: space-between }
-header { padding-block: 26px; margin-bottom: 28px; border-bottom: 1px solid var(--line) }
-.brand { gap: 9px }
-#version { font-size: 13px; font-variant-numeric: tabular-nums }
+header, footer, .row, .page-title { justify-content: space-between }
+header { padding-block: 32px; margin-bottom: 10px }
+.brand { gap: 10px }
+#version { font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: 0; margin: 3px 0 0 }
+#oldVersion, #releaseState {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 20px;
+  color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 1px var(--shine);
+  text-decoration: none;
+}
+#oldVersion, #releaseState[data-state=old] { color: var(--alert); background: var(--amber) }
+#releaseState:is([data-state=failed],[data-state=checking]) { color: var(--muted); background: var(--field) }
+.release, .release h3, #checkRelease { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.release > div { margin-right: auto }
+#quick .release h3 { margin: 0 }
+#releaseLink { font-size: 14px; font-weight: 600 }
+#checkRelease { padding: 9px 15px; font-size: 14px; color: var(--accent) }
+#checkRelease svg { width: 17px; height: 17px }
 #expand { display: none }
-.finder { position: relative; width: 290px; z-index: 4 }
-.finder svg { position: absolute; left: 14px; top: 12px; color: var(--muted); pointer-events: none }
-#find { width: 100%; padding-left: 44px }
+.finder { position: relative; width: 300px; z-index: 4 }
+.finder svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none }
+#find { width: 100%; padding-left: 46px; border-radius: 30px; border-color: var(--edge); box-shadow: inset 0 2px 4px var(--shade), 0 1px var(--shine) }
+#find::placeholder { color: var(--muted) }
 #matches {
   position: absolute;
   top: calc(100% + 6px);
@@ -92,83 +144,203 @@ header { padding-block: 26px; margin-bottom: 28px; border-bottom: 1px solid var(
   overflow: auto;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 20px;
   box-shadow: 0 10px 36px #08132824;
   padding: 8px;
 }
-#matches button { display: block; width: 100%; text-align: left; border: 0; font-weight: 500 }
-main { display: grid; grid-template-columns: 218px minmax(0,1fr); gap: 42px; align-items: start }
-nav { position: sticky; top: 24px }
-nav a {
-  position: relative;
-  padding: 13px 16px;
-  margin-bottom: 4px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: none;
-}
-nav a:hover { color: var(--ink); background: var(--surface) }
-nav a[aria-current], #matches button:hover { color: var(--accent); background: var(--tint) }
-nav a[aria-current] { font-weight: 700 }
-.dirty::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); right: 8px; top: 7px }
-#pages { min-width: 0 }
-.overview, .card, fieldset {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+#matches button { display: block; width: 100%; text-align: left; border: 0; font-weight: 500; background: transparent }
+main { display: grid; grid-template-columns: 222px minmax(0,1fr); gap: clamp(24px,4vw,54px); align-items: start }
+nav, .overview, .card, fieldset, footer {
+  background: linear-gradient(128deg,var(--tile),transparent 48%,var(--tile)),var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  backdrop-filter: blur(20px) saturate(155%);
+  box-shadow: inset 0 1px 1px var(--shine), inset 1px 0 1px var(--edge),
+    inset -1px -1px 1px var(--shade), inset 0 -3px 8px var(--tile), var(--shadow);
   margin: 0;
   min-width: 0;
 }
-.card, fieldset { padding: 20px 24px; margin-top: 16px }
+.overview, .card, fieldset { position: relative; isolation: isolate }
+:is(nav, .overview, .card, fieldset)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 245px 165px at var(--light-x) var(--light-y),var(--glint),transparent);
+  transition: opacity .28s ease-out;
+}
+.illuminated::after { opacity: 1 }
+nav { position: sticky; top: 22px; padding: 10px; display: grid; gap: 3px }
+nav a {
+  position: relative;
+  padding: 12px 16px;
+  border-radius: 26px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+nav a:hover { color: var(--ink); background: var(--glass) }
+nav a[aria-current], #matches button:hover { color: var(--accent); background: var(--tint) }
+nav a[aria-current] { font-weight: 700 }
+nav a[aria-current] svg { fill: #00af8421 }
+button:not(.primary, #matches button, .tabs button), #expand {
+  box-shadow: inset 0 1px var(--shine), inset 0 -1px var(--shade), 0 3px 8px var(--shade);
+  border-color: var(--edge);
+}
+button:not(.primary, #matches button, .tabs button):hover { background-color: var(--tile); border-color: var(--accent) }
+@media (min-width: 791px) {
+  :root:not(.compact) nav a:is([href="#cafe"],[href="#library"]) { margin-top: 17px }
+  :root:not(.compact) nav a:is([href="#cafe"],[href="#library"])::before {
+    content: "";
+    position: absolute;
+    inset: -11px 12px auto;
+    border-top: 1px solid var(--line);
+  }
+}
+.dirty::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); right: 7px; top: 6px }
+#pages { min-width: 0 }
+.page-title { margin: 0 4px 20px }
+.page-title h2 { margin: 0 }
+.page-title small { gap: 6px; font-weight: 500 }
+.page-title svg { color: var(--accent); width: 17px; stroke-width: 2.4 }
+.card, fieldset { padding: 23px 26px; margin-top: 18px }
 .card h3, legend { margin-bottom: 10px }
 legend { float: left; padding: 0; color: var(--accent) }
 legend + * { clear: left }
-label { min-height: 36px; font-weight: 500; word-break: keep-all }
+label { min-height: 38px; font-weight: 500; word-break: keep-all; overflow-wrap: anywhere }
 label > svg { color: var(--muted) }
 label:has(:checked) > svg { color: var(--accent) }
 label > :is(input[type=checkbox], select) { margin-left: auto }
+.refresh-interval { display:flex; align-items:center; gap:9px; padding-block:8px }
+.refresh-interval label { flex:none }
+#refreshSeconds { width:78px; text-align:right; font-variant-numeric:tabular-nums; background:var(--field) }
+#refreshRange { flex:1; min-width:36px; height:28px; margin:0; padding:0; border:0; background:transparent; accent-color:var(--accent); cursor:pointer }
 input[type=checkbox] {
-  --size: 23px;
+  --size: 26px;
+  --travel: calc(var(--size) * .78);
   position: relative;
   flex: none;
   appearance: none;
   cursor: pointer;
-  width: calc(var(--size) * 1.8);
+  width: calc(var(--size) + var(--travel));
   height: var(--size);
   margin: 0;
   border-radius: 30px;
-  background: var(--track);
-  transition: background .18s;
+  background: linear-gradient(155deg,#ffffff1c,transparent 80%),var(--track);
+  box-shadow: inset 0 1px 3px #1027384d, 0 1px var(--shine);
+  transition: background-color .22s, box-shadow .22s;
 }
 input[type=checkbox]::before {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  inset: 3px auto auto 3px;
   width: calc(var(--size) - 6px);
-  aspect-ratio: 1;
-  background: white;
-  box-shadow: 0 1px 3px #0f29493d;
+  height: calc(var(--size) - 6px);
+  border-radius: 30px;
+  background: linear-gradient(145deg,#fff 25%,#eafff9db 65%,#ffffffbf);
+  box-shadow: inset 0 0 0 1px #ffffffdb, inset 0 -2px 3px #22697322, 0 2px 4px #0f294944;
+  transition: transform .38s cubic-bezier(.2,1.45,.36,1), width .18s ease;
+}
+input:checked {
+  background-color: var(--on);
+  box-shadow: inset 0 1px 2px #052f2642, 0 1px var(--shine), 0 2px 8px #0085682e;
+}
+input:checked::before { transform: translateX(var(--travel)) }
+.overview { padding: 24px 26px; gap: 18px }
+.overview:has(:checked) { background-color: color-mix(in srgb, var(--glass), var(--tint) 55%) }
+.shield { width: 62px; height: 62px; stroke-width: 1.1; filter: drop-shadow(0 4px 5px #00765b28) }
+.shell { fill: url(#enamel); stroke: var(--edge) }
+.spark { fill: white; stroke: #009064; transform-box: fill-box; transform-origin: center }
+.overview:has(input:not(:checked)) .shell { fill: var(--track) }
+.overview:has(input:not(:checked)) :is(.check,.spark) { visibility: hidden }
+#quick .card label svg {
+  width: 46px;
+  height: 46px;
+  padding: 11px;
   border-radius: 50%;
-  transition: transform .18s;
+  background: var(--tile);
+  color: var(--muted);
+  box-shadow: inset 0 1px 1px var(--shine), inset 0 -1px 2px var(--shade), 0 3px 7px var(--shade);
 }
-input:checked { background: var(--on) }
-input:checked::before { transform: translateX(calc(var(--size) * .8)) }
-.overview {
-  padding: 20px 26px;
-  gap: 18px;
-  background: var(--wash);
-  border-color: color-mix(in srgb, var(--accent) 18%, var(--surface));
+#quick .card label:has(:checked) svg {
+  color: var(--accent);
+  background: var(--tint);
 }
-.shield { width: 54px; height: 58px; stroke: none }
-.overview:has(:checked) .shield { color: var(--on) }
-.overview:has(input:not(:checked)) { background: var(--surface); border-color: var(--line) }
-.overview strong { display: block; font-size: 22px; letter-spacing: -.035em }
-#clean { --size: 30px }
-#quick .card label { font-size: 17px; font-weight: 600 }
-#quickStatus:empty { display: none }
-#quickStatus { color: var(--accent) }
+.overview strong { display: block; font-size: 14px; font-weight: 550; color: var(--muted) }
+#cleanTitle { display: block; font-size: 25px; font-weight: 750; letter-spacing: -.045em; line-height: 1.4 }
+.overview:has(:checked) #cleanTitle { color: var(--accent) }
+#clean { --size: 32px }
+.stats.card { padding: 0; font-variant-numeric: tabular-nums }
+.stats summary {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3,minmax(0,1fr)) auto;
+  align-items: center;
+  padding: 18px 24px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+}
+.stats summary::-webkit-details-marker { display: none }
+.stats-title, .stats h3, .stats-bottom, #breakdown li { display: flex; align-items: center; gap: 8px }
+.stats-title { font-weight: 700; white-space: nowrap }
+.stats-title svg { color: var(--accent); stroke-width: 3 }
+.stat { text-align: center; color: var(--muted); font-size: 13px; font-weight: 500 }
+.stat + .stat { border-left: 1px solid var(--line) }
+.stat b { display: block; font-size: 23px; letter-spacing: -.03em; line-height: 1.25; margin-top: 3px; color: var(--ink); overflow-wrap: anywhere }
+#pageCount { color: var(--accent) }
+.chevron { color: var(--muted); transition: transform .3s }
+.stats[open] .chevron { transform: rotate(180deg) }
+.stats-detail { padding: 0 24px 18px }
+.stats-detail h3 { justify-content: space-between; font-size: 15px; border-top: 1px solid var(--line); padding-top: 14px }
+#weekTotal { font-size: 13px; font-weight: 600; color: var(--accent) }
+#historyChart, #breakdown { list-style: none; padding: 0; margin: 0 }
+#historyChart { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-bottom: 14px }
+#historyChart li {
+  display: grid;
+  grid-template-rows: 1fr 66px auto;
+  align-items: end;
+  justify-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+#historyChart b { font-weight: 600; overflow-wrap: anywhere; max-width: 100% }
+#historyChart li:last-child { color: var(--accent); font-weight: 700 }
+#historyChart i {
+  width: min(68%,34px);
+  height: var(--height);
+  min-height: 2px;
+  border-radius: 9px 9px 4px 4px;
+  background: linear-gradient(160deg,#78edc34d,transparent),var(--on);
+  opacity: .58;
+  box-shadow: inset 0 1px 1px var(--shine);
+  transform-origin: bottom;
+}
+#historyChart li:last-child i { opacity: 1 }
+#historyChart i[data-empty] { background: var(--line) }
+#breakdown { display: flex; flex-wrap: wrap; gap: 6px }
+#breakdown li { padding: 5px 10px; font-size: 13px; background: var(--tile); border: 1px solid var(--edge); border-radius: 16px }
+#breakdown b, #statsStatus { color: var(--accent) }
+.stats-bottom { justify-content: space-between; margin-top: 8px; font-size: 12px }
+
+#quick .card label { gap: 16px; font-size: 18px; font-weight: 600 }
+.quick-options label + label { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px }
+.compact .quick-options label + label { margin-top: 6px; padding-top: 6px }
+.compact .quick-options, .compact .release { padding-block: 11px }
+.compact #quick .card { margin-top: 9px }
+.compact #quick .card label svg { width: 32px; height: 32px; padding: 7px }
+#googleHint { margin: 1px 0 0 62px; max-width: 61ch; text-wrap: pretty }
+#quickStatus:empty, #backupStatus:empty { display: none }
+#quickStatus, #backupStatus { color: var(--accent); padding-inline: 6px }
+#statsHint { color: var(--alert); padding: 8px 6px 0; font-size: 13px }
+#backup label { margin-top: 12px }
+#reviewBackup { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+#backupSummary { font-weight: 600; color: var(--ink) }
+#backupStatus { scroll-margin-bottom: 20px }
 fieldset label { padding: 11px 0 }
 fieldset label + label { border-top: 1px solid var(--line) }
 fieldset p { margin: 0 0 8px }
@@ -176,8 +348,7 @@ fieldset > :last-child { margin-bottom: 0; padding-bottom: 0 }
 label:has(textarea, input[type=text]) { display: block }
 textarea, input[type=text] { display: block; width: 100%; margin-top: 7px; font-weight: 400; resize: vertical }
 textarea, input[type=text], select { background: var(--field) }
-footer { position: sticky; z-index: 2; bottom: 0; padding: 14px 2px; background: var(--bg) }
-footer:has(#save:not([hidden])) { border-top: 1px solid var(--line); margin-top: 15px }
+footer { position: sticky; z-index: 2; bottom: 12px; padding: 12px 16px; margin-top: 16px; background: color-mix(in srgb, var(--surface) 85%, transparent) }
 footer:has(#save[hidden]):has(#status:empty) { display: none }
 #status { font-size: 14px; color: var(--accent) }
 .row { padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap }
@@ -190,128 +361,159 @@ footer:has(#save[hidden]):has(#status:empty) { display: none }
 #library .row button { font-size: 14px; padding: 5px 10px; font-weight: 500 }
 #history .row small { margin-left: auto }
 #library .card p { margin-top: 14px }
-.tabs { display: flex; gap: 3px; background: var(--field); border-radius: 7px; padding: 3px }
-.tabs button { position: relative; flex: 1; background: transparent; border-color: transparent; padding: 7px 0 }
+.tabs { display: flex; position: relative; gap: 3px; background: var(--field); border-radius: 17px; padding: 3px }
+.tabs button { position: relative; flex: 1; background: transparent; border-color: transparent; padding: 7px 0; border-radius: 14px }
 .tabs button[aria-pressed=true] { color: var(--accent); background: var(--surface); border-color: var(--line) }
 #css { min-height: 145px; height: 30vh; font: 15px/1.6 Consolas, monospace; letter-spacing: normal; tab-size: 2 }
-.actions { justify-content: flex-end; margin-top: 14px }
+.actions { justify-content: flex-end; margin-top: 14px; flex-wrap: wrap }
+.actions button { gap: 8px; justify-content: center }
+.actions svg { width: 18px }
 
-.compact body { width: 440px; height: 592px; padding: 0; display: flex; flex-direction: column }
-.compact body:has(#quick:not([hidden])) { height: 420px }
+.compact body { width: 440px; height: 582px; padding: 0; display: flex; flex-direction: column }
 .compact main { min-height: 0; flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 0 }
-.compact #pages { flex: 1; overflow-y: auto; padding: 14px 16px }
-.compact .finder, .compact h2 { display: none }
-.compact #expand { display: flex; align-items: center; gap: 4px; padding-block: 5px; font-size: 13px; color: var(--muted); font-weight: 500; text-decoration: none }
-.compact #expand:hover { color: var(--accent); text-decoration: underline }
-#expand svg { width: 16px; height: 16px }
-.compact header { padding: 13px 18px; margin: 0; border: 0; background: var(--surface) }
-.compact #pages:has(#quick:not([hidden])) { background: var(--surface); padding: 0 16px 10px }
-.compact .overview {
-  flex-direction: column;
-  gap: 22px;
-  padding: 22px 0 30px;
-  background: transparent;
-  border: 0;
+.compact #pages { flex: 1; overflow-y: auto; padding: 4px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+.compact .finder, .compact .page-title { display: none }
+.compact #expand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  background: var(--glass);
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
 }
-.compact .shield { display: none }
-.compact .overview strong { font-size: 24px; font-weight: 750 }
-.compact #clean {
-  width: 88px;
-  height: 31px;
-  margin: 0;
-  background: var(--track);
-}
-.compact #clean:checked { background: #5bae77; --offset: 45px }
-.compact #clean::before {
-  top: -9px;
-  left: -3px;
-  width: 49px;
-  box-shadow: 0 3px 16px #172c2330, 0 0 0 1px #00000006;
-  transform: translateX(var(--offset, 0px));
-}
-.compact #clean::after {
-  content: "";
-  position: absolute;
-  left: 13px;
-  top: 14px;
-  width: 17px;
-  height: 3px;
-  background: #747d84;
-  border-radius: 2px;
-  transform: translateX(var(--offset, 0px));
-  transition: transform .18s;
-}
-.compact #clean:checked::after {
-  top: 8px;
-  height: 10px;
-  background: transparent;
-  border: solid #36995b;
-  border-width: 0 0 3px 3px;
-  transform: translateX(var(--offset)) rotate(-45deg);
-}
-.compact #clean:focus-visible { outline-offset: 11px }
-.compact #quick .card { padding: 11px 13px; background: var(--field); border: 0 }
-.compact #googleHint { line-height: 1.5 }
-.compact #quickStatus { margin-top: 6px }
-.compact footer { bottom: -14px }
+.compact #expand:hover { color: var(--accent); background: var(--surface) }
+#expand svg { width: 15px; height: 15px }
+.compact header { padding: 16px 18px 12px; margin: 0 }
+.compact footer { bottom: 0 }
 .compact #css { height: 148px }
 .compact #library > p { margin: 0 2px }
+.compact h2 { margin: 0 4px 10px; font-size: 18px }
 .compact h2 + :is(.card,fieldset) { margin-top: 0 }
-
+.compact nav { flex: none; margin: 0 16px 8px; position: relative; top: 0 }
 @media (max-width: 790px) {
   body { padding: 0 16px 24px }
-  header { flex-wrap: wrap; padding: 16px 0; margin: 0; border: 0 }
+  header { flex-wrap: wrap; padding: 18px 0; margin: 0 }
   main { display: block }
-  nav { display: flex; position: sticky; top: 0; z-index: 3; padding: 6px 0; background: var(--bg); margin-bottom: 14px }
+  nav {
+    grid-template-columns: repeat(9,minmax(0,1fr));
+    top: 6px;
+    z-index: 3;
+    padding: 5px;
+    gap: 1px;
+    margin-bottom: 18px;
+    border-radius: 21px;
+    background-color: color-mix(in srgb, var(--surface) 51%, transparent);
+  }
   nav a {
-    flex: 1;
     flex-direction: column;
     gap: 4px;
     padding: 7px 0;
-    font-size: 13px;
+    border-radius: 16px;
+    font-size: 12px;
     line-height: 1.4;
     white-space: nowrap;
-    margin: 0;
   }
-  nav a:first-child { flex: 1.35 }
   nav .wide { display: none }
-  .compact nav { flex: none; padding: 8px 10px; background: var(--surface); border-top: 1px solid var(--line); margin: 0 }
-  .compact nav a:hover { background: var(--field) }
-  .compact nav a[aria-current] { background: var(--tint) }
+  nav .dirty::after { top: 4px; right: 4px }
 }
 @media (max-width: 560px) {
   :root { font-size: 15px }
   .brand { gap: 8px }
   .brand img { width: 32px; height: 32px }
   h1 { font-size: 19px }
+  h2 { font-size: 24px; margin-bottom: 14px }
   #version { font-size: 12px }
+  #releaseState, #oldVersion { font-size: 11px; padding: 2px 7px }
+  #checkRelease { padding: 9px }
+  #checkRelease span { display: none }
+  #releaseLink { font-size: 13px }
+  .release { gap: 8px }
   .finder { width: 100% }
-  .finder svg { top: 11px }
-  .card, fieldset, .overview { border-radius: 12px }
-  .card, fieldset { padding: 13px 15px; margin-top: 12px }
+  .card, fieldset, .overview, footer { border-radius: 20px }
+  .card, fieldset { padding: 16px 18px; margin-top: 12px }
   p, small, #status { font-size: 13px }
-  p { margin-top: 6px }
+  p { margin-top: 6px; line-height: 1.6 }
   h3, legend { font-size: 16px }
-  label { min-height: 24px; gap: 9px }
+  label { min-height: 28px; gap: 9px }
   label > svg { width: 18px; height: 18px }
-  input[type=checkbox] { --size: 21px }
-  .overview { padding: 12px 16px; gap: 14px }
-  .overview strong { font-size: 19px }
-  .shield { width: 44px; height: 48px }
-  #clean { --size: 27px }
-  #quick .card label { font-size: 16px }
+  input[type=checkbox] { --size: 23px }
+  .overview { padding: 14px 18px; gap: 11px }
+  .overview strong { font-size: 12px }
+  #cleanTitle { font-size: 20px }
+  .shield { width: 47px; height: 47px }
+  #quick .card label svg { width: 37px; height: 37px; padding: 8px }
+  #clean { --size: 28px }
+  .stats summary { padding: 13px 14px; grid-template-columns: 1.2fr repeat(3,minmax(0,1fr)) auto }
+  .stats-title { gap: 5px; font-size: 14px }
+  .stats-title svg, .chevron { width: 16px; height: 16px }
+  .stat, #historyChart li { font-size: 11px }
+  .stat b { font-size: 18px }
+  .stats-detail { padding: 0 14px 12px }
+  .stats-detail h3 { font-size: 14px; padding-top: 10px }
+  .stats-detail p, #breakdown li { font-size: 12px }
+  #quick .card label { font-size: 16px; gap: 11px }
+  #googleHint { margin: 6px 0 0; font-size: 12.5px }
   button, #library .row { font-size: 14px }
-  footer { padding: 11px 0 }
+  footer { padding: 9px 12px }
   #css { font-size: 14px }
 }
-@media (max-width: 419px) {
-  nav a { font-size: 12px }
+@media (max-width: 390px) {
+  :root:not(.compact) nav { grid-template-columns: repeat(3,1fr); position: relative; top: 0 }
+  .overview { gap: 10px; padding: 16px 12px }
+  .stats-title svg { display: none }
+  .stats summary { padding-inline: 8px }
+  .primary { padding-inline: 14px }
 }
+.lens {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 26px;
+  background: linear-gradient(140deg,var(--glint),transparent 65%),var(--tint);
+  backdrop-filter: blur(9px) saturate(170%);
+  box-shadow: inset 0 1px 1px var(--shine), inset 1px 0 1px var(--edge),
+    inset 0 -1px 2px var(--shade), inset 0 0 6px var(--tile), 0 3px 8px var(--shade);
+}
+nav:has(.lens) a[aria-current], .tabs:has(.lens) button[aria-pressed=true] {
+  background: transparent;
+  border-color: transparent;
+}
+@media (max-width: 790px) { nav .lens { border-radius: 16px } }
+@media (prefers-reduced-motion: no-preference) {
+  button, nav a, #expand, .shield { transition: scale .38s cubic-bezier(.18,1.55,.35,1), background-color .2s, color .2s, box-shadow .2s }
+  :is(button:enabled, nav a, #expand):active { scale: .95; transition-duration: .09s }
+  label:active .shield { scale: .9 }
+  .overview:has(:checked) .spark { animation: polish .75s ease-out both }
+  .overview:has(:checked) .spark:last-child { animation-delay: .15s }
+  .stats[open] .stats-detail { animation: reveal .24s ease-out }
+  .stats[open] #historyChart i { animation: grow .4s cubic-bezier(.2,.85,.3,1.1) }
+  label:active input[type=checkbox]:enabled::before { width: calc(var(--size) - 1px) }
+  label:active input[type=checkbox]:checked:enabled::before { transform: translateX(calc(var(--travel) - 5px)) }
+  #pages > :is(section,form):not([hidden]) > :is(.card,.overview,fieldset),
+  #reviewBackup:not([hidden]), #matches:not([hidden]) { animation: reveal .32s cubic-bezier(.2,.84,.22,1.12) backwards }
+  #pages > :is(section,form) > :nth-child(3) { animation-delay: 35ms }
+  #pages > :is(section,form) > :nth-child(4) { animation-delay: 65ms }
+  #checkRelease:disabled svg { animation: checking .9s linear infinite }
+}
+@keyframes reveal { from { opacity: .55; transform: translateY(5px) scale(.99) } }
+@keyframes polish { 0% { transform: scale(0) rotate(-38deg) } 55% { transform: scale(1.28) rotate(6deg) } 100% { transform: none } }
+@keyframes grow { from { transform: scaleY(0) } }
+@keyframes checking { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) {
-  input, input::before, input::after { transition: none !important }
+  *, *::before, *::after { transition: none !important }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root { --glass: var(--surface); --edge: var(--line); background: var(--bg) }
+  :is(nav,.overview,.card,fieldset)::after { display: none }
+  nav, footer, .card, fieldset, .overview { background: var(--surface); backdrop-filter: none }
+  .lens { backdrop-filter: none; background: color-mix(in srgb, var(--accent) 14%, var(--surface)) }
 }
 @media (forced-colors: active) {
   input[type=checkbox] { appearance: auto }
-  input[type=checkbox]::before, input[type=checkbox]::after { display: none }
+  input[type=checkbox]::before, .lens, :is(nav,.overview,.card,fieldset)::after { display: none }
   nav a[aria-current], .tabs button[aria-pressed=true] { outline: 2px solid Highlight }
 }

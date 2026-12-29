@@ -25,26 +25,34 @@
 - 정상적인 원본 화면을 우선한다. Google 실패 시 원본을 표시하고 자동 재시도하지 않는다. CAPTCHA를 우회하지 않는다. 미확인 광고와 타임보드를 보호하고 광고 요청, 노출·클릭 집계 및 iframe src를 조작하지 않는다.
 - 한국어 팝업, 접근성, 통합 정리와 독립 Google·CSS 설정을 유지한다. 메인의 지정 광고·우측 쇼핑 추천·웨일 설치 안내와 뉴스 방송뉴스 카드 숨김을 유지한다. 그 외 뉴스·카페 정리 선택자는 별도 요청 없이 바꾸지 않는다.
 - 작은 단위로 변경하고 원인, 영향, 복원 방법을 기록한다. 코드에 맞춰 README, PRIVACY, ARCHITECTURE 및 이 지침을 갱신한다. 버전 표시는 manifest를 기준으로 한다.
-- 서비스별 도구는 각 기능의 기본값을 OFF로 유지하고 통합 정리와 분리한다. 카페 접근 제한을 우회하지 않는다. 원고·댓글 본문이나 세션이 포함된 주소를 기록하지 않는다. 보관함의 삭제와 비활성화 시 원본 복원 경로를 유지한다.
+- 치지직 숨김은 통합 정리를 따른다. 그 밖의 선택 도구는 기본값을 OFF로 유지한다. 카페 접근 제한을 우회하지 않는다. 원고·댓글 본문이나 세션이 포함된 주소를 기록하지 않는다. 보관함의 삭제와 비활성화 시 원본 복원 경로를 유지한다.
 
 ## 파일 지도
 
 | 경로 | 책임 |
 | --- | --- |
 | `manifest.json` | MV3 등록, 권한, 버전과 Chrome 최소 버전 |
-| `src/settings.js` | 기본값, 통합 정리 키, Google 동의 판정 |
+| `src/settings.js` | 기본값, 통합 정리 키, 백업 허용 키, Google 동의 판정 |
 | `src/background.js` | 검색 작업과 임시 탭 관리, CSS 주입·제거 |
+| `src/release.js` | 설정 화면의 GitHub 정식 릴리스 조회, 버전 비교, 결과 캐시와 UP 배지 |
+| `src/block-counter.js`, `src/block-stats.js`, `src/stats-view.js` | 문서별 차단 수 재조회·재전송과 중복 제거, 탭별 배지, 기기 내 누적·7일 집계와 통계 표시 |
+| `src/dark-mode.js`, `src/dark-mode.css` | 메인은 네이버 보기 설정으로만 다크·라이트 전환, 다른 서비스 및 카페 색상 보정 |
+| `src/news-rules.js` | 뉴스 정리 CSS와 차단 통계가 공유하는 선택자 |
 | `src/google-reader.js` | Google 검색 문서의 결과·접근 제한·다음 링크 확인 |
-| `src/content.js`, `src/content.css` | 검색 패널과 원본 복원, 페이지별 정리 |
+| `src/content.js`, `src/content.css` | 검색 결과 전환, 페이지 내 필터, 메모리 캐시와 원본 복원, 페이지별 정리 |
 | `src/custom-css.js` | 네이버 공통 및 서비스별 사용자 CSS 적용·해제 요청 |
 | `src/home-layout.js`, `src/home-layout.css` | 메인 원본 요소 배치·복원 |
 | `src/ad-policy.js`, `src/ad-policy.css` | 프레임 분류·전파, 보호, 배치 후보와 선택 숨김 |
 | `src/popup.js` | 두 화면의 빠른 설정, Google 동의와 메인·검색·카페·뉴스·공통 CSS 편집 |
+| `src/backup.js` | 로컬 JSON 백업과 복원 전 검토. Google 설정·동의는 제외하고 복원한 CSS는 적용을 보류 |
+| `src/glass.js` | 메뉴와 CSS 탭 선택 표시, 패널 반사광 및 시스템 동작 설정 대응 |
 | `src/tools.html`, `src/tools.js`, `src/tools.css` | 팝업(#popup)과 큰 설정 화면의 공통 메뉴, 설정 검색, 서비스별 저장 및 보관함 관리 |
 | `src/toolkit.js`, `src/service-tools.css` | 선택형 도구의 설정 조회, DOM 관찰·복원, 공통 표시 규칙 |
 | `src/cafe-tools.js`, `src/news-tools.js` | 카페 표시·필터·보관과 뉴스 제목 필터·댓글 영역 숨김 |
+| `src/cafe-list.js`, `src/cafe-board.js`, `src/cafe-board.css`, `src/cafe-preview.js` | 카페 목록만 갱신(10~600초, 1초 단위)하고 읽던 위치를 보존한다. 실패해도 페이지 전체를 다시 로드하지 않는다. 제목 우클릭과 라이트의 마우스 이동은 동일한 카페 원문 프레임을 사용한다. 댓글·좋아요로 이동하며 반응은 자동 전송하지 않는다. |
+| `src/chat-store.js`, `src/chzzk-chat.js`, `src/chzzk-tools.js`, `src/chzzk-view.js`, `src/chzzk-tools.css` | 치지직 플레이어 선택과 따라잡기, 이모티콘 입력, 채팅 차단·콘텐츠 필터와 화면 정리. 작성자 자동 등록은 선택 사항이며 닉네임은 별도 JSON으로 관리한다. 그리드와 광고를 변경하거나 채팅을 자동 전송하지 않는다. |
 | `src/blog-tools.js`, `src/place-tools.js` | 블로그 작성 통계와 장소 정보 복사·보관 |
-| `src/library.js` | 서비스 워커에서 발신자와 저장 항목을 확인하고 보관함 변경을 순차 처리 |
+| `src/library.js` | 서비스 워커에서 발신자와 저장 항목을 확인하고 보관함 변경과 백업 복원을 순차 처리 |
 
 ## 완료 보고
 

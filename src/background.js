@@ -1,4 +1,4 @@
-importScripts('settings.js', 'google-reader.js', 'library.js');
+importScripts('settings.js', 'google-reader.js', 'library.js', 'block-stats.js', 'release.js', 'cafe-list.js', 'chat-store.js');
 
 const jobs = new Map(); // Latest request per Naver tab.
 const owned = new Map(); // Keep tracking activation even while an old job exits.

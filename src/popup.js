@@ -3,10 +3,15 @@
   const byId = id => document.getElementById(id);
   const master = byId('clean');
   const google = byId('google');
+  const dark = byId('darkMode');
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const theme = () => document.documentElement.classList.toggle('dark', dark.checked || systemDark.matches);
+  systemDark.addEventListener('change',theme);
+  theme();
   const custom = byId('customEnabled');
   const tabs = [...document.querySelectorAll('.tabs button')];
   const editor = byId('css');
-  const controls = [master, google, custom, byId('apply'), byId('clear'), editor];
+  const controls = [master, dark, google, custom, byId('apply'), byId('clear'), editor];
   const drafts = new Map();
   const state = {};
   let active = tabs[0];
@@ -18,9 +23,13 @@
 
   function refresh() {
     // A legacy selection remains active until the user changes the switch.
-    master.checked = CLEAN_KEYS.some(key => state[key]);
-    byId('cleanTitle').textContent = master.checked ? '청소중...' : '청소를 준비중...';
+    const activeCount = CLEAN_KEYS.filter(key => state[key]).length;
+    master.checked = activeCount > 0;
+    byId('cleanTitle').textContent = !activeCount ? '청소를 준비중...' :
+      activeCount === CLEAN_KEYS.length ? '청소중...' : '일부만 청소중...';
     google.checked = googleEnabled(state);
+    dark.checked = state.nrDark===true;
+    theme();
     custom.checked = !!state.customEnabled;
   }
 
@@ -41,7 +50,7 @@
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local') return;
+    if (area !== 'local' || !Object.keys(DEFAULTS).some(key => key in changes)) return;
     for (const key of Object.keys(DEFAULTS)) {
       if (key in changes) state[key] = changes[key].newValue ?? DEFAULTS[key];
     }
@@ -81,6 +90,7 @@
     save(on ? {google: true, googleConsent: true} : {google: false});
   });
   custom.addEventListener('change', () => save({customEnabled: custom.checked}));
+  dark.addEventListener('change', () => save({nrDark:dark.checked}));
 
   for (const tab of tabs) {
     tab.addEventListener('click', () => {

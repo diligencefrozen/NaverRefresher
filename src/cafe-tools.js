@@ -4,7 +4,7 @@
   const {mount,element,button,normalize,words,lines,contains,text}=nrTools;
   const host=/(^|\.)cafe\.naver\.com$/;
   const rowSelector='tr,.ArticleItem,.article_item,.ArticleListItem,.article-list-item,.board_item,li';
-  const authorSelector='.p-nick,.nickname,.nick,.nick_area .m-tcol-c,.article_writer,.user_name,.comment_nickname,.WriterInfo .nickname';
+  const authorSelector='.p-nick,.nickname,.nick,.nick_area .m-tcol-c,.article_writer,.user_name,.comment_nickname,.WriterInfo .nickname,.RelatedArticlesList .member_area .member,.PopularCafeList .cafe_member';
   const gradeSelector='.member_level,.level,.grade,.nick_level,.level_icon img,.MemberLevel img,img[src*="/level"],[alt*="멤버등급"],[title*="멤버등급"],[aria-label*="멤버등급"]';
   function memberLevel(box,author) {
     const grade=box.querySelector(gradeSelector);
@@ -17,7 +17,7 @@
   }
   const bodySelector='.ArticleContentBox .article_viewer,.ArticleContentBox .se-main-container,.article_viewer,#postContent,.ArticleViewer';
   const titleSelector='.ArticleContentBox .title_text,.ArticleTitle .title_text,.tit-box .title_text,.tit-box .b,.ArticleHeader h3';
-  const options=['read','likes','bookmarks','filter','notes','members','dark','right','media','search'];
+  const options=['read','likes','bookmarks','filter','notes','members','right','media','search'];
   let lastRead='', previousReaction=null;
   const articles=new WeakMap();
 
@@ -41,10 +41,7 @@
   }
   const value=node=>node?.textContent.trim()||'';
   const update=(key,id,action,title)=>chrome.runtime.sendMessage({type:'library',key,id,action,title});
-  function memberCard(box,name,level,id) {
-    const card=element('details',null,'nr-member');
-    const summary=element('summary','회원');
-    summary.setAttribute('aria-label',name+' 회원 정보');
+  function memberInfo(box,name,level,id,close) {
     const info=element('div',null,'nr-member-info');
     const mute=button('이 카페에서 숨기기',async event=>{
       event.stopPropagation();
@@ -52,11 +49,17 @@
       if (!confirm('이 카페에서 같은 닉네임의 글과 댓글을 숨길까요?')) return;
       try {
         if (!(await update('nrMuted',id,'add'))?.ok) throw new Error();
-        card.open=false;
+        close();
       } catch {mute.textContent='저장 실패 · 보관함 확인';}
     });
     info.append(element('strong',name),element('span',level||'등급 정보 없음'),mute);
-    card.append(summary,info);
+    return info;
+  }
+  function memberCard(box,name,level,id) {
+    const card=element('details',null,'nr-member');
+    const summary=element('summary','회원');
+    summary.setAttribute('aria-label',name+' 회원 정보');
+    card.append(summary,memberInfo(box,name,level,id,()=>{card.open=false;}));
     return card;
   }
   function filters(prefs,records) {
@@ -69,7 +72,7 @@
       if (split>0) notes.set(normalize(line.slice(0,split)),line.slice(split+1).trim().slice(0,120));
     }
     const scope=normalize(prefs.scope);
-    return (box,content,club,{mark,part},profileOnly=false)=>{
+    return (box,content,club,{mark,part},profileOnly=false,row=null)=>{
       if (scope && scope!==club) return;
       const author=box.querySelector(authorSelector);
       const name=normalize(value(author));
@@ -77,23 +80,117 @@
       const memberId=club+'/'+name;
       if (!profileOnly && prefs.members && muted.has(memberId)) {
         mark(box,'filtered','hide');
+        mark(box,'block-kind','members');
         return;
       }
       if (!profileOnly && prefs.filter && (contains(content,keywords) || blocked.has(name) || grades.has(level))) {
         mark(box,'filtered',prefs.mode==='hide'?'hide':'blur');
+        if (blocked.has(name)) mark(box,'block-kind','members');
         return;
       }
       if (!name || name.length>80) return;
       const parent=(author.closest('button,a') || author).parentElement;
       if (!parent || !box.contains(parent) || parent.closest('button,a,[contenteditable="true"]')) return;
       if (prefs.members && club && !muted.has(memberId)) {
-        part(parent,'member-'+memberId+'-'+level,()=>memberCard(box,value(author),level,memberId));
+        if (row) row.member={name:value(author),level,id:memberId};
+        else part(parent,'member-'+memberId+'-'+level,()=>memberCard(box,value(author),level,memberId));
       }
       if (prefs.notes && notes.get(name)) {
         const note=part(parent,'note',()=>element('span',null,'nr-note'));
         text(note,notes.get(name));
       }
     };
+  }
+  // One floating panel per list document. Never add controls to the table cells.
+  function rowTools() {
+    const panel=element('div',null,'nr-assist nr-row-tools');
+    panel.hidden=true;
+    panel.setAttribute('role','group');
+    panel.setAttribute('aria-label','카페 글 도구');
+    const events=new AbortController();
+    const listen=(target,type,handler)=>target.addEventListener(type,handler,{capture:true,signal:events.signal});
+    let targets=new WeakMap(), active, timer, restoring=false;
+    function hide(restore=false) {
+      clearTimeout(timer);
+      const anchor=active;
+      active=null;
+      panel.hidden=true;
+      panel.replaceChildren();
+      if (restore && anchor?.isConnected) {
+        restoring=true;
+        anchor.focus({preventScroll:true});
+        restoring=false;
+      }
+    }
+    function position(anchor,x) {
+      const rect=anchor.getBoundingClientRect();
+      const frame=window.frameElement?.getBoundingClientRect();
+      const bottom=frame ? Math.min(innerHeight,parent.innerHeight-frame.top) : innerHeight;
+      const top=frame ? Math.max(0,-frame.top) : 0;
+      const y=rect.bottom+panel.offsetHeight+10>bottom ? rect.top-panel.offsetHeight-5 : rect.bottom+5;
+      panel.style.top=Math.max(top+4,y)+'px';
+      panel.style.left=Math.max(4,Math.min(x-panel.offsetWidth/2,innerWidth-panel.offsetWidth-6))+'px';
+    }
+    function reveal(anchor,x) {
+      const row=targets.get(anchor);
+      if (!row || !anchor.isConnected || !panel.isConnected || !row.link.isConnected ||
+          anchor.closest('[data-nr-filtered]') || identity(row.link.href)!==row.id) return;
+      active=anchor;
+      const {member,box,link}=row;
+      if (member) panel.append(memberInfo(box,member.name,member.level,member.id,hide));
+      if (row.search) panel.append(searchButton('카페 검색',value(link)));
+      panel.hidden=false;
+      position(anchor,x);
+    }
+    function target(node) {
+      for (;node && node!==document;node=node.parentNode) if (targets.has(node)) return node;
+    }
+    function enter(event) {
+      if (restoring) return;
+      if (panel.contains(event.target)) { clearTimeout(timer); return; }
+      const anchor=target(event.target);
+      if (!anchor || anchor.contains(event.relatedTarget) || event.pointerType==='touch') return;
+      if (event.type==='focusin' && !anchor.matches(':focus-visible')) return;
+      clearTimeout(timer);
+      if (anchor===active) return;
+      hide();
+      const rect=anchor.getBoundingClientRect();
+      if (event.type==='focusin') reveal(anchor,rect.left+rect.width/2);
+      else timer=setTimeout(()=>reveal(anchor,event.clientX),280);
+    }
+    function leave(event) {
+      const from=target(event.target);
+      if (!from && !panel.contains(event.target)) return;
+      if (panel.contains(event.relatedTarget) || from?.contains(event.relatedTarget)) return;
+      clearTimeout(timer);
+      if (event.type==='pointerout' && panel.contains(document.activeElement)) return;
+      timer=setTimeout(()=>hide(),220);
+    }
+    listen(document,'pointerover',enter);
+    listen(document,'pointerout',leave);
+    listen(document,'focusin',enter);
+    listen(document,'focusout',leave);
+    listen(document,'pointerdown',event=>{ if (!panel.contains(event.target)) hide(); });
+    listen(document,'keydown',event=>{
+      if (!active) return;
+      if (event.key==='Escape') hide(panel.contains(event.target));
+      else if (event.key==='Tab' && !event.shiftKey && active.contains(event.target)) {
+        event.preventDefault();
+        panel.querySelector('button')?.focus({preventScroll:true});
+      }
+    });
+    for (const type of ['resize','scroll','blur']) {
+      window.addEventListener(type,()=>hide(),{signal:events.signal});
+    }
+    if (window.frameElement) parent.addEventListener('scroll',()=>hide(),{signal:events.signal});
+    panel.refresh=next=>{
+      const before=targets.get(active), after=next.get(active);
+      if (active && (!after || before.id!==after.id || before.search!==after.search ||
+          before.member?.id!==after.member?.id || before.member?.level!==after.member?.level)) hide();
+      targets=next;
+    };
+    panel.dispose=()=>{ events.abort(); hide(); };
+    return panel;
   }
   function drawRows(prefs,records,ui) {
     const reads=new Set(records.nrRead?.map(row=>row.id));
@@ -113,6 +210,7 @@
       else if (rows.get(box)?.id!==id) rows.set(box,null);
       else if (link.matches('a.article,a.article_link')) rows.set(box,{id,link});
     }
+    const targets=new WeakMap();
     for (const [box,row] of rows) {
       if (!row) continue; // Multiple articles share this container.
       const {id,link}=row;
@@ -128,12 +226,15 @@
         text(badge,icons.join(' '));
         badge.title=[likes.has(id)?'좋아요':'',books.has(id)?'보관한 글':''].filter(Boolean).join(' · ');
       }
-      if (prefs.search && !link.parentElement.closest('button,a')) {
-        const title=value(link);
-        ui.part(link.parentElement,'search-'+title,()=>searchButton('카페 검색',title));
+      if (prefs.filter || prefs.notes || prefs.members) apply(box,value(link),id.split('/')[0],ui,false,row);
+      if (prefs.search || row.member) {
+        row.box=box;
+        row.search=prefs.search;
+        const author=box.querySelector(authorSelector);
+        if (author) targets.set(author.closest('.nick_btn,button,a') || author,row);
       }
-      if (prefs.filter || prefs.notes || prefs.members) apply(box,value(link),id.split('/')[0],ui);
     }
+    if (prefs.search || prefs.members) ui.part(document.body,'row-tools',rowTools).refresh(targets);
     if (!prefs.filter && !prefs.notes && !prefs.members) return;
     const club=clubOfPage();
     for (const item of document.querySelectorAll('.CommentItem,.comment_item,.comm_cont .comm')) {
@@ -263,10 +364,6 @@
     while (main.parentElement && main.parentElement!==parent) main=main.parentElement;
     if (main===side || main.parentElement!==parent || side.offsetWidth<140 ||
         side.offsetWidth>350 || main.offsetWidth<500) return;
-    if (prefs.dark) {
-      ui.mark(side,'cafe-side');
-      ui.mark(main,'cafe-content');
-    }
     if (prefs.right && [...parent.children].every(node=>node===side || node===main || !node.offsetWidth)) {
       ui.mark(parent,'cafe-columns');
       ui.mark(side,'menu-right');
@@ -274,8 +371,7 @@
     }
   }
   function draw(prefs,records,ui) {
-    if (prefs.dark) ui.mark(document.documentElement,'cafe-dark');
-    if (prefs.dark || prefs.right) columns(prefs,ui);
+    if (prefs.right) columns(prefs,ui);
     if (prefs.read || prefs.likes || prefs.bookmarks || prefs.filter || prefs.notes || prefs.members || prefs.search) drawRows(prefs,records,ui);
     if (prefs.read || prefs.likes || prefs.bookmarks || prefs.media || prefs.search || prefs.notes || prefs.members) article(prefs,records,ui);
   }

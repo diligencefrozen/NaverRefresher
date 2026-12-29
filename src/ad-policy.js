@@ -3,6 +3,24 @@
   const topHosts = new Set(['www.naver.com','naver.com','search.naver.com']);
   const isTop = window === window.top;
   const topOrigin = isTop ? location.origin : location.ancestorOrigins?.[location.ancestorOrigins.length - 1];
+  // Cafe and news share the small label control but not the main ad-slot policy.
+  const service=/(^|\.)(cafe|news)\.naver\.com$|^media\.naver\.com$/;
+  if (service.test(location.hostname) && (isTop || (window.name==='cafe_main' &&
+      /^https:\/\/(?:[\w-]+\.)*cafe\.naver\.com$/.test(topOrigin)))) {
+    let active=false, changed=false;
+    const applyLabel=()=>document.documentElement?.toggleAttribute('data-nr-ad-tag',active);
+    document.addEventListener('DOMContentLoaded',applyLabel,{once:true});
+    chrome.storage.onChanged.addListener((delta,area)=>{
+      if (area!=='local' || !delta.ads) return;
+      changed=true;
+      active=delta.ads.newValue??true;
+      applyLabel();
+    });
+    chrome.storage.local.get({ads:true}).then(({ads})=>{
+      if (!changed) { active=ads; applyLabel(); }
+    }).catch(()=>{});
+    return;
+  }
   try { if (!topHosts.has(new URL(topOrigin).hostname)) return; } catch { return; }
   const channel = 'NaverRefresher:ad-policy:1';
   const timeboard = '.timeboard_basic, a.link_timeboard';
