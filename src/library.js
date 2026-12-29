@@ -17,11 +17,44 @@
     return {id,title,url:'https://cafe.naver.com/'+path};
   }
 
+  function validId(key,id) {
+    const pattern=key==='nrMuted' ? /^[a-z0-9_-]{1,80}\/.{1,80}$/ :
+      key==='nrPlaces' ? /^\d{1,20}$/ : /^[a-z0-9_-]{1,80}\/\d{1,20}$/;
+    return typeof id==='string' && pattern.test(id);
+  }
+
+  // Restore through the same queue as live page updates. Rebuild native links
+  // from IDs and validate every list before the single storage write.
+  async function restore({settings,records}) {
+    const patch={};
+    for (const key of BACKUP_KEYS) {
+      if (!Object.hasOwn(settings,key)) return false;
+      patch[key]=settings[key];
+    }
+    if (records) for (const [key,limit] of Object.entries(limits)) {
+      const list=records[key];
+      if (!Array.isArray(list) || list.length>limit) return false;
+      const ids=new Set();
+      patch[key]=[];
+      for (const row of list) {
+        if (!validId(key,row.id) || ids.has(row.id)) return false;
+        if ((key==='nrBooks' || key==='nrPlaces') &&
+            (typeof row.title!=='string' || !row.title.trim() || row.title.length>180)) return false;
+        if (key==='nrPlaces' && (typeof row.detail!=='string' || row.detail.length>2000)) return false;
+        ids.add(row.id);
+        patch[key].push(entry(key,row.id,row));
+      }
+    }
+    await chrome.storage.local.set(patch);
+    return true;
+  }
+
   async function update(message,sender) {
     const {key,id,action}=message;
-    if (!Object.hasOwn(limits,key)) return false;
     const manage=sender.url===chrome.runtime.getURL('src/tools.html') ||
       sender.url?.startsWith(chrome.runtime.getURL('src/tools.html')+'#');
+    if (action==='restore') return manage && restore(message);
+    if (!Object.hasOwn(limits,key)) return false;
     const place=key==='nrPlaces';
     if (!manage) {
       const source=new URL(sender.url);
@@ -35,9 +68,7 @@
       await chrome.storage.local.remove(key);
       return true;
     } else if (action!=='remove') return false;
-    const pattern=key==='nrMuted' ? /^[a-z0-9_-]{1,80}\/.{1,80}$/ :
-      place ? /^\d{1,20}$/ : /^[a-z0-9_-]{1,80}\/\d{1,20}$/;
-    if (typeof id!=='string' || !pattern.test(id)) return false;
+    if (!validId(key,id)) return false;
     const data=await chrome.storage.local.get({[key]:[]});
     const rows=data[key].filter(row=>row.id!==id);
     if (action==='add') rows.unshift(entry(key,id,message));

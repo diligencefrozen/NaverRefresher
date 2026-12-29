@@ -4,42 +4,14 @@
   const isNews=location.hostname==='news.naver.com'||location.hostname.endsWith('.news.naver.com');
   if(isNews){
     // Apply the exact selectors at USER origin across the entire news document.
-    const newsCss=`div > div > div > div > div > div > ul > li:nth-of-type(10) > a,
-div > div > div > div > div > div > ul > li:nth-of-type(13),
-div > div > div > div > div > div > ul > li:nth-of-type(9) > a,
-div.ccb_banner_wrap,
-div.comp_news_broadcast,
-div.main_brick_item._short_subscribe_banner_card_wrapper,
-div[persist-key][data-nlog-data][data-nlog-params][bis_skin_checked][style],
-li:nth-of-type(10),
-li:nth-of-type(11),
-li:nth-of-type(12),
-li:nth-of-type(13),
-li:nth-of-type(14),
-li:nth-of-type(9) > a > span,
-span:nth-of-type(4) > a,
-div.comp_feed_wrap.as_type_plain.mobile_hidden:has(a[href="https://media.naver.com/algorithm"]),
-a[data-nlog-area="gnb.premium"][href^="https://contents.premium.naver.com"],
-div.outside_area._OUTSIDE_AREA,
-div.ct_snb_banner,
-div.feed_wrapper,
-div.newsct_journalist,
-div#channelBanner,
-div#channelBannerEvent,
-div.media_end_linked,
-div.promotion,
-div.related_issue,
-div.r_group_comp.ad_box:has([data-unitid="p_news_newsend"]),
-div.ends_btn._LIKE_HIDE,
-div.more_news2_wrap,
-div.news_common_aside,
-div.main_aside_inner._MAIN_ASIDE_INNER,
-iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
+    const newsCss=`${globalThis.nrNewsBlockSelector} {
+  --nr-counted-block: news !important;
   display: none !important;
 }`;
     let enabled=false, changed=false, applied=false, queue=Promise.resolve();
     function applyAsideCleanup(){
       document.documentElement?.toggleAttribute('data-ng-news-aside-hide',enabled);
+      globalThis.nrRefreshBlockCount?.();
     }
     document.addEventListener('DOMContentLoaded',applyAsideCleanup,{once:true});
     function applyNews(){
@@ -49,7 +21,10 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
         if(next===applied)return;
         try{
           const result=await chrome.runtime.sendMessage({type:'css',old:applied?newsCss:'',css:next?newsCss:''});
-          if(result?.ok)applied=next;
+          if(result?.ok) {
+            applied=next;
+            globalThis.nrRefreshBlockCount?.();
+          }
           else console.warn('[네이버 차단기] News CSS:',result?.error);
         }catch(e){console.warn('[네이버 차단기] News CSS:',e);}
       });
@@ -70,6 +45,7 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     let enabled=false, changed=false;
     function applyCleanup(){
       document.documentElement?.toggleAttribute(cleanupAttribute,enabled);
+      globalThis.nrRefreshBlockCount?.();
     }
     chrome.storage.onChanged.addListener((changes,area)=>{
       if(area!=='local'||!('feed' in changes))return;
@@ -90,6 +66,8 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
   let settings={...DEFAULTS};
   let ready=false, suspended=false, lastUrl='', phase='idle', panel=null;
   let token=0, pending=null, confirmed=null;
+  const recentPages=new Map();
+  let concise=false;
   function root(){return document.documentElement;}
   function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
   function btn(text,fn){const b=el('button','',text);b.type='button';b.addEventListener('click',fn);return b;}
@@ -106,6 +84,7 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     }
     pending=null;
     confirmed=null;
+    recentPages.clear();
     phase=next;
     root()?.removeAttribute('data-ng-replace');
     panel?.remove();
@@ -116,15 +95,32 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     if (main && panel && panel.parentNode!==main) main.prepend(panel);
     root()?.toggleAttribute('data-ng-replace', !!main && phase==='success' && panel?.parentNode===main);
   }
-  function header(){
+  function header(query,page){
     panel.replaceChildren();
-    const head=el('header','ng-top'), group=el('div','ng-brand');
-    const title=el('h1','ng-headline'), logo=el('span','ng-google');logo.setAttribute('aria-label','Google');
-    [...'Google'].forEach((c,i)=>{const letter=el('span','ng-letter-'+i,c);letter.setAttribute('aria-hidden','true');logo.append(letter);});
-    title.append(logo,el('span','ng-headline-tail','로 검색합니다.'));
-    group.append(title);
-    const actions=el('div','ng-header-actions');actions.append(btn('네이버 결과 보기',()=>reset('manual-native')));
-    head.append(group,actions);panel.append(head);
+    const head=el('header','ng-top'), sources=el('div','ng-sources');
+    sources.setAttribute('role','group');
+    sources.setAttribute('aria-label','검색 결과 선택');
+    const google=btn('Google',()=>choose(true));
+    const native=btn('네이버',()=>choose(false));
+    google.disabled=true;
+    function choose(showGoogle) {
+      if (!panel?.contains(head)) return;
+      const body=panel.querySelector('.ng-body');
+      if (!body) { if (!showGoogle) reset('manual-native'); return; }
+      phase=showGoogle?'success':'show-native';
+      body.hidden=!showGoogle;
+      google.setAttribute('aria-pressed',String(showGoogle));
+      native.setAttribute('aria-pressed',String(!showGoogle));
+      mount();
+    }
+    google.setAttribute('aria-pressed','true');
+    native.setAttribute('aria-pressed','false');
+    native.setAttribute('aria-label','네이버 결과 보기');
+    sources.append(google,native);
+    const original=link('Google 원본 ↗',direct(query,page),'ng-original');
+    original.hidden=true;
+    head.append(sources,original);
+    panel.append(head);
   }
   function validItems(response) {
     if (response?.ok!==true || !Array.isArray(response.items)) return [];
@@ -134,7 +130,7 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
       try {
         const u=new URL(item.url);
         if (!['http:','https:'].includes(u.protocol) || u.username || u.password) continue;
-        items.push({title:item.title, url:u.href,
+        items.push({title:item.title, url:u.href,host:u.hostname.replace(/^www\./,''),
           site:typeof item.site==='string'?item.site:u.hostname,
           snippet:typeof item.snippet==='string'?item.snippet:''});
       } catch { continue; }
@@ -145,6 +141,10 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     phase='native-fallback';
     root()?.removeAttribute('data-ng-replace');
     const {query,page}=request;
+    const [google,native]=panel.querySelectorAll('.ng-sources button');
+    google.setAttribute('aria-pressed','false');
+    native.setAttribute('aria-pressed','true');
+    native.textContent='네이버만 보기';
     const actions=el('div','ng-actions');
     actions.append(btn('다시 시도',()=>{
       if (phase==='native-fallback' && token===request.id) load(page);
@@ -155,7 +155,7 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     panel.append(actions);
   }
   function navigationBar(result, busy) {
-    const {page,query,hasNext}=result;
+    const {page,hasNext}=result;
     const nav=el('div','ng-actions');
     const go=target=>{
       if (phase!=='success' || confirmed!==result) return;
@@ -166,26 +166,89 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     const next=btn('다음',()=>go(page+1));
     prev.disabled=busy || page===0;
     next.disabled=busy || page>=99 || hasNext!==true;
-    nav.append(prev,el('span','ng-note',`${page+1} 페이지`),next,link('Google 원본',direct(query,page)));
+    nav.append(prev,el('span','ng-note',`${page+1} 페이지`),next);
     return nav;
+  }
+  function resultRow(item,query) {
+    const row=el('article','ng-item');
+    const source=el('div','ng-source'), info=el('div','ng-info');
+    const monogram=el('span','ng-monogram',item.host.charAt(0).toUpperCase());
+    monogram.setAttribute('aria-hidden','true');
+    info.append(el('div','ng-site',item.site),el('div','ng-url',item.host));
+    const copy=btn('링크 복사',async event=>{
+      if (!event.isTrusted) return;
+      try { await navigator.clipboard.writeText(item.url); copy.textContent='복사됨'; }
+      catch { copy.textContent='복사 실패'; }
+      setTimeout(()=>{copy.textContent='링크 복사';},1800);
+    });
+    copy.className='ng-copy';
+    copy.setAttribute('aria-label',item.title+' 링크 복사');
+    source.append(monogram,info,copy);
+    row.append(source,link(item.title,item.url,'ng-title'));
+    if (item.snippet) {
+      const snippet=el('p','ng-snippet');
+      const terms=query.split(/\s+/).filter(t=>t.length>=2).slice(0,8)
+        .map(term=>term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+      if (terms.length) {
+        const parts=item.snippet.split(new RegExp('('+terms.join('|')+')','ig'));
+        parts.forEach((part,i)=>snippet.append(i%2 ? el('mark','',part) : part));
+      } else snippet.textContent=item.snippet;
+      row.append(snippet);
+    }
+    return row;
   }
   function renderResults(request, items, hasNext) {
     const {query,page}=request;
     const result={query,page,hasNext};
-    const fragment=document.createDocumentFragment();
-    fragment.append(el('p','ng-summary',`“${query}” · 웹 문서 ${items.length}개 · ${page+1}페이지`));
-    for (const [index,item] of items.entries()) {
-      const card=el('article','ng-item');
-      card.style.setProperty('--ng-index',Math.min(index,7));
-      card.append(el('div','ng-site',item.site),el('span','ng-url',item.url),link(item.title,item.url,'ng-title'));
-      if (item.snippet) card.append(el('p','ng-snippet',item.snippet));
-      fragment.append(card);
+    const body=el('div','ng-body'), tools=el('div','ng-tools');
+    const input=el('input','ng-filter'), sites=el('select','ng-sites');
+    input.type='search';
+    input.autocomplete='off';
+    input.placeholder='이 페이지 결과에서 찾기';
+    input.setAttribute('aria-label',input.placeholder);
+    sites.setAttribute('aria-label','사이트별 결과');
+    sites.add(new Option('모든 사이트',''));
+    for (const host of new Set(items.map(item=>item.host))) sites.add(new Option(host,host));
+    const toggle=btn('간단히',()=>{ concise=!concise; density(); });
+    function density() {
+      body.classList.toggle('ng-concise',concise);
+      toggle.setAttribute('aria-pressed',String(concise));
+      toggle.textContent=concise?'요약 보기':'간단히';
     }
-    fragment.append(navigationBar(result,false));
+    density();
+    tools.append(input,sites,toggle);
+    const summary=el('p','ng-summary');
+    summary.setAttribute('role','status');
+    const rows=items.map(item=>resultRow(item,query));
+    const clear=btn('필터 초기화',()=>{input.value='';sites.value='';filter();input.focus();});
+    const empty=el('div','ng-empty');
+    empty.append('조건에 맞는 결과가 없습니다.',clear);
+    const normalize=s=>s.normalize('NFKC').toLowerCase();
+    const haystacks=items.map(item=>normalize([item.title,item.site,item.host,item.snippet].join(' ')));
+    function filter() {
+      const words=normalize(input.value).trim().split(/\s+/);
+      let count=0;
+      items.forEach((item,i)=>{
+        const show=(!sites.value || sites.value===item.host) && words.every(word=>haystacks[i].includes(word));
+        rows[i].hidden=!show;
+        if (show) count++;
+      });
+      summary.textContent=`${page+1}페이지 · ${count===items.length ? count : count+' / '+items.length}개 결과`;
+      empty.hidden=count>0;
+    }
+    input.addEventListener('input',filter);
+    sites.addEventListener('change',filter);
+    filter();
+    body.append(tools,summary,...rows,empty,navigationBar(result,false));
     panel.querySelector('.ng-actions')?.remove();
-    request.status.replaceWith(fragment);
+    request.status.replaceWith(body);
+    panel.querySelector('.ng-sources button').disabled=false;
+    panel.querySelector('.ng-original').hidden=false;
     confirmed=result;
     phase='success';
+    recentPages.delete(page);
+    recentPages.set(page,{items,hasNext});
+    if (recentPages.size>5) recentPages.delete(recentPages.keys().next().value);
   }
   function finish(request, response) {
     if (pending!==request) return;
@@ -217,8 +280,15 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     status.setAttribute('role','status');
     const request={id:++token,url:lastUrl,query,page,status};
     pending=request;
-    header();
+    header(query,page);
     panel.append(status);
+    if (recentPages.has(page)) {
+      const saved=recentPages.get(page);
+      pending=null;
+      renderResults(request,saved.items,saved.hasNext);
+      mount();
+      return;
+    }
     if (confirmed) panel.append(navigationBar(confirmed,true));
     mount();
     status.textContent='Google 검색 결과를 불러오는 중…';
@@ -237,7 +307,12 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
   }
   function reconcile() {
     if (!ready || suspended || !root()) return;
-    for (const f of flags) root().toggleAttribute('data-ng-'+f,!!settings[f]);
+    for (const f of flags) {
+      const attr='data-ng-'+f;
+      if (root().hasAttribute(attr)===!!settings[f]) continue;
+      root().toggleAttribute(attr,!!settings[f]);
+      globalThis.nrRefreshBlockCount?.();
+    }
     if (!isSearch) return;
     if (lastUrl!==location.href) {
       lastUrl=location.href;
@@ -256,7 +331,7 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
   const changesDuringRead={};
   let reading=false;
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if (area!=='local') return;
+    if (area!=='local' || !pageKeys.some(key=>key in changes)) return;
     const next=ready?{...settings}:changesDuringRead;
     for (const k of pageKeys) if (k in changes) next[k]=changes[k].newValue??DEFAULTS[k];
     if (ready) apply(next);
@@ -295,7 +370,9 @@ iframe._aside._GRID_TEMPLATE_ASIDE_IFRAME {
     window.addEventListener('hashchange',reconcile);
     window.addEventListener('pagehide',()=>{
       suspended=true;
-      if (pending || phase==='success') reset();
+      if (phase==='show-native') reset('manual-native');
+      else if (pending || phase==='success') reset();
+      recentPages.clear();
     });
     window.addEventListener('pageshow',event=>{
       suspended=false;

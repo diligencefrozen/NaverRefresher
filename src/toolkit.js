@@ -29,13 +29,17 @@ const nrTools = (() => {
     let prefs = {}, records = {}, generation = 0, timer = 0, active = false;
     const marks = new Map(), parts = new Map();
     let cycle = 0;
+    let filtersChanged=false;
     const observer = new MutationObserver(schedule);
     function mark(node, name, value='') {
       if (!node) return;
       const attr = 'data-nr-'+name;
       if (!marks.has(node)) marks.set(node,new Map());
       marks.get(node).set(attr,cycle);
-      if (node.getAttribute(attr)!==value) node.setAttribute(attr,value);
+      if (node.getAttribute(attr)!==value) {
+        node.setAttribute(attr,value);
+        if (name==='filtered' || name==='block-kind') filtersChanged=true;
+      }
     }
     function part(parent, name, create) {
       if (!parts.has(parent)) parts.set(parent,new Map());
@@ -54,12 +58,14 @@ const nrTools = (() => {
       for (const [node,attrs] of marks) {
         for (const [name,stamp] of attrs) if (stamp!==cycle) {
           node.removeAttribute(name);
+          if (name==='data-nr-filtered' || name==='data-nr-block-kind') filtersChanged=true;
           attrs.delete(name);
         }
         if (!attrs.size) marks.delete(node);
       }
       for (const [parent,group] of parts) {
         for (const [name,item] of group) if (item.cycle!==cycle) {
+          item.node.dispose?.();
           item.node.remove();
           group.delete(name);
         }
@@ -80,6 +86,10 @@ const nrTools = (() => {
         cycle++; // Return the native document on an unexpected layout.
       }
       sweep();
+      if (filtersChanged) {
+        filtersChanged=false;
+        globalThis.nrRefreshBlockCount?.();
+      }
       if (active) {
         const fields=typeof attributes==='function' ? attributes(prefs) : attributes;
         observer.observe(document,{childList:true,subtree:true,characterData:true,

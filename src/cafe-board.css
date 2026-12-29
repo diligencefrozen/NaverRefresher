@@ -1,0 +1,144 @@
+[data-nf-owned]:is(.nr-refresh,.nr-preview) {
+  --board-paper:#fbfdfd;
+  --board-color:#15332c;
+  --board-brand:#00694b;
+  --board-line:#64877835;
+  --board-wash:#0ac78916;
+  color:var(--board-color);
+  font:500 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+  box-sizing:border-box;
+}
+html:is([data-nr-dark],.dark,[data-theme=dark]) [data-nf-owned]:is(.nr-refresh,.nr-preview) {
+  --board-paper:#19252c;
+  --board-color:#e5f4f1;
+  --board-line:#b2d9d32e;
+  --board-brand:#7fe9c1;
+  --board-wash:#36dfb31c;
+}
+.nr-refresh[data-nf-owned] {
+  clear:both;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:10px;
+  padding:6px 0;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+[data-nf-owned]:is(.nr-refresh,.nr-preview) :is(button,a) {
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--board-line);
+  border-radius:10px;
+  padding:6px 12px;
+  font:inherit;
+  font-weight:600;
+  background:var(--board-wash);
+  color:var(--board-brand);
+  cursor:pointer;
+  text-decoration:none;
+}
+[data-nf-owned]:is(.nr-refresh,.nr-preview) :is(button,a):focus-visible {outline:2px solid var(--board-brand)}
+[data-nf-owned]:is(.nr-refresh,.nr-preview) :is(button,a):hover {border-color:var(--board-brand)}
+html:has(dialog.nr-preview[data-nf-owned]:modal) {overflow:hidden}
+dialog.nr-preview[data-nf-owned] {
+  position:fixed;
+  inset:0;
+  width:min(1360px,96vw);
+  height:94dvh;
+  max-width:96vw;
+  max-height:96dvh;
+  padding:0;
+  margin:auto;
+  overflow:hidden;
+  border:1px solid var(--board-line);
+  border-radius:14px;
+  background:var(--board-paper);
+  box-shadow:0 24px 96px #001e2852;
+}
+dialog.nr-preview[data-nf-owned][open] {display:flex;flex-direction:column}
+dialog.nr-preview[data-nf-owned]::backdrop {background:#071b2491;backdrop-filter:blur(6px)}
+.nr-preview[data-nf-owned] .nr-preview-tools {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding:12px 20px;
+  border-bottom:1px solid var(--board-line);
+  background:linear-gradient(110deg,var(--board-wash),transparent);
+}
+.nr-preview[data-nf-owned] strong {margin-right:auto;font-size:16px}
+.nr-preview[data-nf-owned] > iframe {
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;
+}
+.nr-preview[data-nf-owned] > iframe.nr-ready {
+  position:static;flex:1;min-height:0;opacity:1;pointer-events:auto;
+}
+.nr-preview[data-nf-owned] .nr-preview-tools button:last-child {background:var(--board-brand);color:var(--board-paper)}
+.nr-preview[data-nf-owned] button:disabled {opacity:.48;cursor:wait}
+.nr-preview[data-nf-owned] p {padding:20px 24px;text-align:center}
+.nr-preview[data-nf-owned] p[hidden] {display:none!important}
+dialog.nr-preview.nr-peek[data-nf-owned] {
+  inset:auto; margin:0; z-index:2147483599; max-width:calc(100vw - 16px);
+  box-shadow:0 12px 46px #001e2838,0 2px 8px #001e2817;
+}
+.nr-preview.nr-peek[data-nf-owned] .nr-preview-tools {padding:8px 12px;gap:5px;font-size:12px}
+.nr-preview.nr-peek[data-nf-owned] strong {font-size:14px}
+.nr-preview.nr-peek[data-nf-owned] :is(button,a) {padding:5px 9px}
+@media (max-width:800px) {
+  html[data-nr-article-preview] body .ArticleContentBox {padding:18px 22px!important}
+  html[data-nr-article-preview] .ArticleTitle .title_text {font-size:20px!important}
+}
+html[data-nr-article-preview] {overscroll-behavior:contain;overflow-x:clip}
+html[data-nr-article-preview] .article_viewer {overflow-wrap:anywhere;max-width:100%;overflow-x:auto}
+html[data-nr-article-preview] :is(.ArticleTopBtns,.ArticleBottomBtns,.RelatedArticles,.PopularArticles) {display:none!important}
+html[data-nr-article-preview] :is(body,#app,.Article.layout_content,.ArticleContainerWrap,.ArticleContentBox) {
+  min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;
+}
+html[data-nr-article-preview] .ArticleContentBox {
+  padding:clamp(18px,4vw,60px) clamp(20px,7vw,104px)!important;border:none!important;
+}
+html[data-nr-article-preview] :is(.article_viewer,.CommentBox) {scroll-margin-top:16px}
+html[data-nr-article-preview] [data-nr-photo-order] {position:relative!important}
+html[data-nr-article-preview] [data-nr-photo-order]::after {
+  content:attr(data-nr-photo-order)!important;position:absolute!important;left:12px!important;top:12px!important;
+  display:block!important;z-index:5;min-width:24px;padding:4px 9px;pointer-events:none;
+  background:#0e1d26b3;color:white;border-radius:9px;border:1px solid #ffffff5c;
+  font:600 13px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:center;
+  backdrop-filter:blur(12px);
+}
+@media(prefers-reduced-motion:no-preference) {
+  dialog.nr-preview[data-nf-owned][open] {animation:nr-preview-open .2s ease-out}
+  @keyframes nr-preview-open {from {opacity:0;transform:translateY(9px) scale(.99)}}
+}
+
+.nr-row-tools[data-nf-owned][hidden] {display:none!important}
+.nr-row-tools[data-nf-owned]:not([hidden]) {
+  position:fixed;
+  z-index:2147483600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:7px;
+  width:max-content;
+  max-width:calc(100vw - 12px);
+  background:color-mix(in srgb,var(--nr-paper) 90%,transparent);
+  box-shadow:0 6px 24px #022b231e,inset 0 1px 0 #ffffff55;
+  backdrop-filter:blur(18px) saturate(145%);
+  font-size:12px;
+}
+.nr-row-tools[data-nf-owned] .nr-member-info {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-left:5px}
+.nr-row-tools[data-nf-owned] .nr-member-info :is(strong,span) {
+  grid-column:1;
+  max-width:145px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.nr-row-tools[data-nf-owned] .nr-member-info span {font-size:11px;opacity:.75}
+.nr-row-tools[data-nf-owned] .nr-member-info button {grid-column:2;grid-row:1/3;align-self:center}
+.nr-row-tools[data-nf-owned] button {font-weight:600;white-space:nowrap}
+.nr-row-tools[data-nf-owned] button:hover {border-color:var(--nr-accent)}
+html:is([data-nr-dark],.dark,[data-theme=dark]) .nr-row-tools[data-nf-owned] {
+  --nr-paper:#182622;--nr-ink:#e5f5f0;--nr-accent:#7fe5ba;--nr-fill:#213c32;--nr-line:#395d4e;
+}

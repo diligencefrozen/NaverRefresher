@@ -27,8 +27,12 @@
   }
   function draw(prefs,records,{mark}) {
     if (prefs.comments) {
-      for (const node of document.querySelectorAll('#comment,#newsct_comment,#cbox_module,.newsct_comment')) {
-        if (!node.querySelector('#dic_area,#newsct_article')) mark(node,'filtered','hide');
+      const areas='#comment,#newsct_comment,#cbox_module,.newsct_comment,.u_cbox';
+      for (const node of document.querySelectorAll(areas)) {
+        if (node.querySelector('#dic_area,#newsct_article') || node.closest('#dic_area,#newsct_article')) continue;
+        if (node.parentElement?.closest(areas)) continue;
+        mark(node,'filtered','hide');
+        mark(node,'block-kind','comments');
       }
     }
     if (!prefs.filter) return;
@@ -46,5 +50,5 @@
       else if (prefs.only && include.length) mark(box,'filtered','hide');
     }
   }
-  mount({key:'nrNews',enabled:p=>p.filter || p.comments,draw,attributes:['href']});
+  mount({key:'nrNews',enabled:p=>p.filter || p.comments,draw,attributes:['href','id','class']});
 })();

@@ -1,0 +1,113 @@
+/* Page colors only. Never invert a document, image, video or embedded frame. */
+html[data-nr-dark] {
+  color-scheme: dark !important;
+  --nr-base: #10191e;
+  --nr-panel: #19252c;
+  --nr-raised: #22333b;
+  --nr-text: #e1ecee;
+  --nr-sub: #afc2ca;
+  --nr-link: #80e5bb;
+  --nr-border: #35474f;
+  --color_body_bg: var(--nr-base) !important;
+  --color_block_bg: var(--nr-panel) !important;
+  --color_option_bg: var(--nr-raised) !important;
+  --color_board_bg: var(--nr-panel) !important;
+  --color_title: var(--nr-text) !important;
+  --color_caption1: var(--nr-text) !important;
+  --color_caption2: var(--nr-sub) !important;
+  --color_caption3: var(--nr-sub) !important;
+  --color_border_in: var(--nr-border) !important;
+  --color_border_out: var(--nr-border) !important;
+  --color_divider: var(--nr-border) !important;
+}
+html[data-nr-dark], html[data-nr-dark] body {
+  background-color: var(--nr-base) !important;
+  color: var(--nr-text) !important;
+}
+html[data-nr-dark] :is(#cafe-body,#main-area,#group-area,.ArticleContentBox,.ArticleViewer,
+ .article_viewer,.article-board,.ArticleList,.CommentBox,.CommentWriter,.se-main-container,
+ .se-component-content,.se-text-paragraph,.se-section-text,.se-module-text,
+ [contenteditable="true"],textarea,select,option,input:not([type=button],[type=submit],[type=image],[type=checkbox],[type=radio],[type=range])):not(:where(#ng-results *)) {
+  background-color: var(--nr-panel) !important;
+  color: var(--nr-text) !important;
+  border-color: var(--nr-border) !important;
+  caret-color: var(--nr-link);
+}
+html[data-nr-dark] :is([contenteditable="true"],.se-text-paragraph) :is(span,p,b,strong,font,em) {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+html[data-nr-dark] :is(input,textarea)::placeholder { color: var(--nr-sub) !important }
+html[data-nr-dark] [data-nf-owned].nr-assist {
+  --nr-paper:var(--nr-panel); --nr-ink:var(--nr-text); --nr-accent:var(--nr-link);
+  --nr-fill:var(--nr-raised); --nr-line:var(--nr-border);
+}
+html[data-nr-dark] [data-nf-owned].nr-marker { color: #ff91a8 }
+html[data-nr-dark] [data-nr-tone~="panel"] {
+  background-color: var(--nr-panel) !important;
+}
+html[data-nr-dark] [data-nr-tone~="raised"],
+html[data-nr-dark] [data-nr-tone~="before"]::before,
+html[data-nr-dark] [data-nr-tone~="after"]::after {
+  background-color: var(--nr-raised) !important;
+}
+html[data-nr-dark] [data-nr-tone~="gradient"],
+html[data-nr-dark] [data-nr-tone~="before-gradient"]::before,
+html[data-nr-dark] [data-nr-tone~="after-gradient"]::after {
+  background-image: none !important;
+  background-color: var(--nr-panel) !important;
+}
+html[data-nr-dark] [data-nr-tone~="shadow"] { box-shadow: none !important }
+html[data-nr-dark] [data-nr-tone~="ink"] { color: var(--nr-text) !important; text-shadow: none !important }
+html[data-nr-dark] [data-nr-tone~="muted"] { color: var(--nr-sub) !important }
+html[data-nr-dark] [data-nr-tone~="line"] { border-color: var(--nr-border) !important }
+html[data-nr-dark] :is(a,button,[role="button"])[data-nr-tone]:hover { color: var(--nr-link) !important }
+html[data-nr-dark] :is(a,button,input,textarea,select):focus-visible { outline: 2px solid var(--nr-link) !important }
+html[data-nr-dark] ::selection { background: #176950; color: white }
+
+/* Cafe's SPA draws the gutters on the enclosing layout, outside the article. */
+html[data-nr-cafe-dark] :is(#cafe_content,.Article.layout_content,.article_wrap.ArticleContainerWrap,
+  .ArticleTopBtns,.ArticleBottomBtns,.BoardTopOption,.BoardBottomOption,.SearchBoxLayout,
+  .SearchBox,.Pagination,.ArticlePaginate,.RelatedArticles,.RelatedArticlesTabContainer,
+  .RelatedArticlesTab,.RelatedArticlesList,.PopularArticles,.PopularCafeList,.popular_list,
+  .article_board_title,.article-table,.FormNoticeContent,.AdvertArea,[class*="BoardAdvertArea_AdvertArea__"]) {
+  background-color:var(--nr-panel)!important;
+  border-color:var(--nr-border)!important;
+  color:var(--nr-text)!important;
+}
+html[data-nr-cafe-dark] :is(#cafe_content,.ArticleContainerWrap,.article-board,.Article)
+  :is(.BaseButton--skinGray,.FormSelectButton,.SearchBox .search_input_area,.SearchBox .input_text,
+      .SearchBox .btn_search,.nr-member summary,.nr-member-info,.nr-member-info button,.nr-public-search,
+      .Pagination .btn,.ArticlePaginate .btn,.list_item.selected,.list_item:hover) {
+  background-color:var(--nr-raised)!important;
+  color:var(--nr-text)!important;
+  border-color:var(--nr-border)!important;
+}
+html[data-nr-cafe-dark] :is(#cafe_content,.ArticleContainerWrap,.Article)
+  :is(.RelatedArticlesList,.PopularCafeList,.FormNoticeContent,.SearchBoxLayout,.ArticleTopBtns,.ArticleBottomBtns)
+  :is(.list_item:not(.selected):not(:hover),.post_box,.post_info,.tit_area,.member_area,.date_area,.tab_content) {
+  background-color:transparent!important;
+  border-color:var(--nr-border)!important;
+}
+html[data-nr-cafe-dark] :is(#cafe_content,.ArticleContainerWrap,.Article)
+  :is(.tit,.title,.box_tit,.member,.cafe_member,.notice_text,.subscribe_text,.BaseButton__txt,
+      .RelatedArticlesTabContainer__tab,.date_area,.post_info,.number,.more) {
+  color:var(--nr-text)!important;
+  border-color:var(--nr-border)!important;
+}
+html[data-nr-cafe-dark] :is(#cafe_content,.ArticleContainerWrap,.Article)
+  :is(.BaseButton--skinGreen,.btn.number[aria-current="page"],.btn.number[aria-pressed="true"]) {
+  background-color:#145342!important;
+  color:var(--nr-link)!important;
+}
+html[data-nr-cafe-dark] :is(.se-module-oglink,.se-section-oglink,.se-oglink-info,.se-oglink-info-container) {
+  background-color:var(--nr-raised)!important;
+  border-color:var(--nr-border)!important;
+  box-shadow:none!important;
+}
+html[data-nr-cafe-dark] .se-module-oglink :is(.se-oglink-title,.se-oglink-summary,.se-oglink-url) {
+  background-color:transparent!important;
+  color:var(--nr-text)!important;
+}
+html[data-nr-cafe-dark] .se-module-oglink .se-oglink-summary { color:var(--nr-sub)!important }
+html[data-nr-cafe-dark] .se-module-oglink .se-oglink-url { color:var(--nr-link)!important }

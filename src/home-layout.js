@@ -90,7 +90,8 @@
       item={role,width,x:0,y:0}; items.set(n,item);
       put(n,'--nr-layout-width',px(item.width));
       put(n,'--nr-layout-x','0px'); put(n,'--nr-layout-y','0px');
-      n.setAttribute('data-nr-layout-role',role); if(!['account','notify','cart','menu','pay'].includes(role)) ro.observe(n);
+      n.setAttribute('data-nr-layout-role',role);
+      if(!['notify','cart','menu','pay'].includes(role)) ro.observe(n);
     }
     return n;
   }
@@ -196,41 +197,58 @@
     const boxes=new Map();
     for(const node of items.keys()) boxes.set(node,rect(node));
     const box=node=>boxes.get(node);
-    // Central coordinates NEVER depend on account/menu height. Open menus overlay
-    // the document instead of increasing the height of the central layout.
     const center=node=>Math.max(16,(w-box(node).width)/2);
     const accountX=a?Math.max(16,w-24-box(a).width):0;
+    const accountY=64;
+    // Remember the closed card. An expanded mail/service panel is an overlay.
+    if(a) {
+      const item=items.get(a);
+      if(!item.closedHeight || !a.querySelector('[role="tab"][aria-selected="true"]')) {
+        item.closedHeight=box(a).height;
+      }
+    }
     // Fit the measured stack into the viewport where possible. Never shrink the ad.
     const cards=[weatherCard,stockCard].filter(Boolean);
     const gap=20, total=cards.reduce((sum,node)=>sum+box(node).width,0)+gap*(cards.length-1);
     const row=total<=w-32;
     // Reserve the native ad height during brief reloads instead of moving the cards.
     const adHeight=t?Math.max(130,box(t).height):130;
-    const stackHeight=box(s).height+(c?14+box(c).height:0)+18+adHeight+(cards.length?16+(row?Math.max(...cards.map(node=>box(node).height)):cards.reduce((sum,node)=>sum+box(node).height,0)+gap*(cards.length-1)):0);
-    const sy=Math.max(96,Math.min(Math.round(h*.34-box(s).height/2),Math.floor(h-stackHeight-20)));
     targets=[];
     const add=(node,x,y)=>{if(node)targets.push([node,x,y]);};
-    add(a,accountX,64);
+    add(a,accountX,accountY);
     let left=24;
     for(const control of [m,p]) if(control){add(control,left,16);left+=box(control).width+18;}
     let right=w-24;
     for(const control of [k,n]) if(control){right-=box(control).width;add(control,right,16);right-=18;}
-    add(s,center(s),sy);
-    let end=sy+box(s).height;
-    if(c){end+=14;add(c,center(c),end);end+=box(c).height;}
-    end+=18; if(t) add(t,center(t),end); end+=adHeight;
+    // Build relative rows first. Only rows extending into the account column
+    // need vertical clearance. Include the search outline's 17px overhang.
+    const stack=[];
+    let minTop=96;
+    function stackAt(node,x,y) {
+      stack.push([node,x,y]);
+      const rightEdge=x+box(node).width+(node===s?17:0);
+      if(a && rightEdge+gap>accountX) {
+        minTop=Math.max(minTop,Math.ceil(accountY+items.get(a).closedHeight+gap-y));
+      }
+    }
+    stackAt(s,center(s),0);
+    let end=box(s).height;
+    if(c){end+=14;stackAt(c,center(c),end);end+=box(c).height;}
+    end+=18; if(t) stackAt(t,center(t),end); end+=adHeight;
     if(cards.length){
       end+=16;
       if(row){
         let x=(w-total)/2;
-        for(const node of cards){add(node,x,end);x+=box(node).width+gap;}
+        for(const node of cards){stackAt(node,x,end);x+=box(node).width+gap;}
         end+=Math.max(...cards.map(node=>box(node).height));
       } else {
-        for(const node of cards){add(node,center(node),end);end+=box(node).height+gap;}
+        for(const node of cards){stackAt(node,center(node),end);end+=box(node).height+gap;}
       }
     }
-    // Reserve only the central stack. Do not include the expanding account panel.
-    put(header,'--nr-layout-reserve',px(Math.max(0,end+20-(rect(header).top+scrollY))));
+    // On short screens allow scrolling instead of pulling search over login.
+    const top=Math.max(minTop,Math.min(Math.round(h*.34-box(s).height/2),Math.floor(h-end-gap)));
+    for(const [node,x,y] of stack) add(node,x,top+y);
+    put(header,'--nr-layout-reserve',px(Math.max(0,top+end+gap-(rect(header).top+scrollY))));
   }
   function desktop() {
     return enabled && (root()?.clientWidth||window.innerWidth)>=900 && window.innerHeight>=500;
@@ -263,6 +281,10 @@
   const observer=new MutationObserver(records=>{
     for(const {type,target,attributeName,addedNodes,removedNodes} of records) {
       if(type==='attributes') {
+        if(attributeName==='aria-selected') {
+          if(nodes?.a?.contains(target)) schedule(SIZE);
+          continue;
+        }
         if(attributeName==='style') {
           // Watch native elements becoming visible, excluding our own inline writes.
           if(!items.has(target) && !paths.has(target) && target!==header && target.matches(relevant)) schedule(STRUCTURE);
@@ -292,7 +314,7 @@
       observing=true;
       // Layout attributes are never observed.
       observer.observe(document,{subtree:true,childList:true,attributes:true,
-        attributeFilter:['id','class','style','hidden','aria-label','data-nlog-area','data-nr-timeboard-target']});
+        attributeFilter:['id','class','style','hidden','aria-label','aria-selected','data-nlog-area','data-nr-timeboard-target']});
     }
     schedule(STRUCTURE);
   }
